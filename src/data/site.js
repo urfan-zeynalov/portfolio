@@ -6,7 +6,7 @@ export const site = {
   description: 'Portfolio of Urfan Zeynalov (13): EEE student at ADA University building embedded systems and robots. Pick a project on the 13 SYSTEM console and play it.',
   github: 'https://github.com/urfan-zeynalov',
   linkedin: 'https://www.linkedin.com/in/urfan-zeynalov',
-  email: 'urfanzeynalov7@gmail.com',
+  email: 'urfan.zeynalov.eng@gmail.com',
 };
 
 // Inventory tiers. `icon` picks a pixel glyph from src/pages/icons.js.
