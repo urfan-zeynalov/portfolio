@@ -55,6 +55,35 @@ export const projects = [
     },
   },
   {
+    slug: 'pcb-copper-cooling',
+    name: 'PCB Copper Cooling',
+    short: 'CFD',
+    class: 'Thermal / CFD',
+    status: 'progress',
+    game: null, // no mini-game yet: the console shows "game in development"
+    portrait: null,
+    components: [
+      { name: 'ANSYS Fluent', qty: 1 },
+      { name: 'SpaceClaim / DesignModeler', qty: 1 },
+      { name: '3 W motor-driver IC (model)', qty: 1 },
+      { name: '1 oz copper layers', qty: 4 },
+    ],
+    blurb: 'A group CFD study in ANSYS Fluent: how many copper layers a PCB needs to keep a 3 W motor-driver chip below 85 °C, and why adding more copper eventually stops helping.',
+    repo: null,
+    caseStudy: {
+      problem: [
+        'A small motor-driver chip, the H-bridge that drives DC motors in robots, usually has no heat sink. It pushes about 3 W through a pad into the PCB, and the board has to spread that heat and lose it to the air.',
+        'Bare FR-4 conducts heat poorly, so the copper layers inside the board do the spreading. The design question: what is the smallest number of 1 oz copper layers that keeps the chip below 85 °C, and why does more copper eventually stop helping?',
+      ],
+      approach: [
+        'This is our group project for MENG3501, the thermal-fluid sciences course at ADA University. We build the geometry ourselves, mesh it, and solve it in ANSYS Fluent as a conjugate heat transfer problem: a 10 × 10 × 1 mm silicon chip on an 80 × 60 × 1.6 mm board, in a duct with air at 1.5 m/s and 25 °C.',
+        'The board is modelled as one solid with direction-dependent conductivity: copper layers in parallel along the board, in series across it. We compare four designs with 0, 1, 2 and 4 copper layers.',
+        'Every Fluent result gets checked against hand calculations: flat-plate convection, the board treated as a fin, and the chip-to-air thermal resistance.',
+      ],
+      next: 'Run all four designs, validate them against the hand calculations, and pick the board. The report and poster are due in January 2027, with a poster showcase on 8 January.',
+    },
+  },
+  {
     slug: 'stm32-bring-up',
     name: 'STM32 Bring-up',
     short: 'STM32',

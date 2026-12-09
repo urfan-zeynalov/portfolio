@@ -131,9 +131,14 @@ function move(d) {
 async function choose() {
   const p = projects[sel];
   if (p.status === 'locked' || !p.game || !gameLoader(p.game)) {
+    // locked cartridges stay a mystery; unlocked ones without a game yet say so
+    const locked = p.status === 'locked';
+    const msg = locked ? 'Coming soon. Unlocks in Torino.' : 'Game in development. Read the case study for now.';
+    $('.lk-title').textContent = locked ? '???' : p.name;
+    $('.lk-msg').textContent = msg;
     sound.play('back'); setState('locked');
     $('.lk-back').focus({ preventScroll: true });
-    announce('Coming soon. Unlocks in Torino.');
+    announce(msg);
     return;
   }
   $('.r3-cart-label').textContent = p.short;
