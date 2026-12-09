@@ -343,7 +343,7 @@ export function caseStudyPage(p) {
       <h2>The problem</h2>${paras(cs.problem)}
       <h2>The approach</h2>${paras(cs.approach)}
       ${cs.schematic ? `<h2>Schematic</h2>${media(p, cs.schematic)}` : ''}
-      ${cs.code ? `<h2>Code</h2><pre class="code"><code>${esc(cs.code.trim())}</code></pre>${cs.codeNote ? `<p class="cs-note">${esc(cs.codeNote)}</p>` : ''}` : ''}
+      ${cs.code ? `<h2>Code</h2>${(Array.isArray(cs.code) ? cs.code : [{ code: cs.code }]).map(c => `${c.file ? `<h3 class="code-file">${esc(c.file)}</h3>` : ''}<pre class="code"><code>${esc(c.code.trim())}</code></pre>`).join('')}${cs.codeNote ? `<p class="cs-note">${esc(cs.codeNote)}</p>` : ''}` : ''}
       ${(cs.photos && cs.photos.length) || cs.video ? `<h2>${cs.video ? 'Photos and video' : 'Photos'}</h2>${cs.photos && cs.photos.length ? `<div class="media-grid">${cs.photos.map(m => media(p, m)).join('')}</div>` : ''}${cs.video ? video(cs.video) : ''}` : ''}
       <h2>Next steps</h2>${paras(cs.next)}
     </div>
