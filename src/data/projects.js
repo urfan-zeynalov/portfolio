@@ -59,7 +59,7 @@ export const projects = [
     name: 'STM32 Bring-up',
     short: 'STM32',
     class: 'Embedded',
-    status: 'progress',
+    status: 'clear',
     game: 'stm32',
     portrait: 'stm32.png',
     components: [
@@ -67,7 +67,7 @@ export const projects = [
       { name: 'ST-Link V2', qty: 1 },
       { name: 'USB logic analyzer 24 MHz', qty: 1 },
     ],
-    blurb: 'Bringing up a bare STM32F103C6T6 board in STM32CubeIDE: flashing it over an ST-Link, blinking the LED, and checking the signals on a 24 MHz logic analyzer.',
+    blurb: 'A hand-soldered STM32F103C6T6 board, brought up from scratch in STM32CubeIDE: flashed over an ST-Link, with the clock, GPIO, UART and interrupts verified on a 24 MHz logic analyzer.',
     repo: null, // add the repo URL here when you make one
     caseStudy: {
       problem: [
@@ -75,10 +75,11 @@ export const projects = [
         'The STM32F103 is also the brain of my robotic arm, so learning this board first means the arm starts on solid ground.',
       ],
       approach: [
-        'I write the firmware in STM32CubeIDE and flash it over SWD with an ST-Link V2.',
-        'The first milestone was the classic one: a blinking LED. Then I put the pin on a 24 MHz USB logic analyzer to see the real timing instead of trusting my eyes.',
+        'I hand-soldered the bare STM32F103C6T6 board, wrote the firmware in STM32CubeIDE, and flashed it over SWD with an ST-Link V2.',
+        'Then I brought it up one piece at a time: the clock and GPIO first, with the classic blinking LED, then UART and interrupts.',
+        'Every step went on a 24 MHz USB logic analyzer, so I could check the real timing and the serial frames instead of trusting my eyes.',
       ],
-      next: 'Next on the board: UART, timers and PWM, interrupts, I2C and the ADC. After that, STEP and DIR signals to the TMC2209 so it can drive the stepper in the robotic arm.',
+      next: 'The board is up. Next it goes to work in the robotic arm: timers and PWM for the servos, I2C and the ADC, and STEP and DIR signals to the TMC2209 for the stepper.',
     },
   },
   {
