@@ -1,9 +1,8 @@
 // Site-wide facts. Only things you told me; everything else is a [PLACEHOLDER].
 export const site = {
   name: 'Urfan Zeynalov',
-  handle: '13',
-  title: '13 SYSTEM · Urfan Zeynalov',
-  description: 'Portfolio of Urfan Zeynalov (13): EEE student at ADA University building embedded systems and robots. Pick a project on the 13 SYSTEM console and play it.',
+  title: 'Urfan Zeynalov · Embedded Systems & Robotics',
+  description: 'Portfolio of Urfan Zeynalov: EEE student at ADA University building embedded systems and robots. Pick a project on the console and play it.',
   github: 'https://github.com/urfan-zeynalov',
   linkedin: 'https://www.linkedin.com/in/urfan-zeynalov',
   email: 'urfan.zeynalov.eng@gmail.com',
