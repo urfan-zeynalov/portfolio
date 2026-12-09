@@ -68,7 +68,7 @@ export const projects = [
       { name: '3 W motor-driver IC (model)', qty: 1 },
       { name: '1 oz copper layers', qty: 4 },
     ],
-    blurb: 'A group CFD study in ANSYS Fluent: how many copper layers a PCB needs to keep a 3 W motor-driver chip below 85 °C, and why adding more copper eventually stops helping.',
+    blurb: 'A CFD study in ANSYS Fluent: how many copper layers a PCB needs to keep a 3 W motor-driver chip below 85 °C, and why adding more copper eventually stops helping.',
     repo: null,
     caseStudy: {
       problem: [
@@ -76,11 +76,11 @@ export const projects = [
         'Bare FR-4 conducts heat poorly, so the copper layers inside the board do the spreading. The design question: what is the smallest number of 1 oz copper layers that keeps the chip below 85 °C, and why does more copper eventually stop helping?',
       ],
       approach: [
-        'This is our group project for MENG3501, the thermal-fluid sciences course at ADA University. We build the geometry ourselves, mesh it, and solve it in ANSYS Fluent as a conjugate heat transfer problem: a 10 × 10 × 1 mm silicon chip on an 80 × 60 × 1.6 mm board, in a duct with air at 1.5 m/s and 25 °C.',
-        'The board is modelled as one solid with direction-dependent conductivity: copper layers in parallel along the board, in series across it. We compare four designs with 0, 1, 2 and 4 copper layers.',
+        'I build the geometry, mesh it, and solve it in ANSYS Fluent as a conjugate heat transfer problem: a 10 × 10 × 1 mm silicon chip on an 80 × 60 × 1.6 mm board, in a duct with air at 1.5 m/s and 25 °C.',
+        'The board is modelled as one solid with direction-dependent conductivity: copper layers in parallel along the board, in series across it. I compare four designs with 0, 1, 2 and 4 copper layers.',
         'Every Fluent result gets checked against hand calculations: flat-plate convection, the board treated as a fin, and the chip-to-air thermal resistance.',
       ],
-      next: 'Run all four designs, validate them against the hand calculations, and pick the board. The report and poster are due in January 2027, with a poster showcase on 8 January.',
+      next: 'Run all four designs, validate them against the hand calculations, and pick the board that keeps the chip cool with the fewest copper layers.',
     },
   },
   {
