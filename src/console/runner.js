@@ -79,10 +79,8 @@ export function createRunner({ canvas, ui, input, reduced, announce, onExit, cas
   function loop(now) {
     if (!running) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (!paused) {
-      inst.update(dt);
-      input.clearEdges();
-    }
+    if (!paused) inst.update(dt);
+    input.clearEdges();
     ctx.save();
     if (shakeT > 0) { shakeT -= dt; const a = shakeA * Math.max(0, shakeT) * 4; ctx.translate((Math.random() - .5) * a, (Math.random() - .5) * a); }
     inst.draw(ctx);
