@@ -334,7 +334,7 @@ export function caseStudyPage(p) {
       <p class="kicker px">${esc(p.class)} · ${badge(p.status)}</p>
       <h1>${esc(p.name)}</h1>
       <p class="lede">${esc(p.blurb)}</p>
-      <p class="hero-cta"><a class="btn btn-red" href="${href(`?play=${p.slug}`)}#console">Play the cartridge</a>${p.repo ? `<a class="btn" href="${p.repo}" target="_blank" rel="noopener">View repo</a>` : ''}</p>
+      <p class="hero-cta">${playable(p) ? `<a class="btn btn-red" href="${href(`?play=${p.slug}`)}#console">Play the cartridge</a>` : ''}${p.repo ? `<a class="btn" href="${p.repo}" target="_blank" rel="noopener">View repo</a>` : ''}</p>
     </div>
   </header>
   <div class="cs-grid">
