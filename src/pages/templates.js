@@ -139,6 +139,13 @@ function logList(posts, limit) {
     <p>${esc(p.summary || '')}</p></div></li>`).join('')}</ol>`;
 }
 
+const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+function statusLine() {
+  const n = st => projects.filter(p => p.status === st).length;
+  const parts = [[n('clear'), 'cleared'], [n('progress'), 'in progress'], [n('locked'), 'still locked']].filter(([c]) => c);
+  return parts.map(([c, w], i) => `${i ? (NUM[c] || c).toLowerCase() : NUM[c] || c} ${w}`).join(', ') + '.';
+}
+
 // ── the console (hero) ──────────────────────────────────────────────────────
 function consoleMarkup() {
   return `<div class="r3" id="r3" data-state="off">
@@ -231,7 +238,7 @@ export function homePage(posts) {
 </section>
 
 <section class="sec wrap" id="projects" aria-labelledby="proj-h">
-  <div class="sec-head"><p class="kicker px">02 · Cartridges</p><h2 id="proj-h">Projects</h2><p class="sec-sub">Two cleared, two in progress, two still locked.</p></div>
+  <div class="sec-head"><p class="kicker px">02 · Cartridges</p><h2 id="proj-h">Projects</h2><p class="sec-sub">${statusLine()}</p></div>
   <ul class="cards">${projects.map(projectCard).join('')}</ul>
 </section>
 
