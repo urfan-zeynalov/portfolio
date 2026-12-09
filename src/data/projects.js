@@ -60,8 +60,8 @@ export const projects = [
     short: 'CFD',
     class: 'Thermal / CFD',
     status: 'progress',
-    game: null, // no mini-game yet: the console shows "game in development"
-    portrait: null,
+    game: 'pcb',
+    portrait: 'pcb.png',
     components: [
       { name: 'ANSYS Fluent', qty: 1 },
       { name: 'SpaceClaim / DesignModeler', qty: 1 },

@@ -1,0 +1,98 @@
+// Heat model for the PCB cooling game: a thin board as a 2D grid of cells.
+// Each cell conducts sideways to its neighbours (sheet conductance k_in * t) and loses heat to
+// the air from both faces with a local laminar flat-plate h(x). The chip cells generate the power.
+// Teaching model with its own board size, not a CFD result.
+
+export const BOARD = { L: 0.1, W: 0.07, t: 1.6e-3 };   // m: length along the flow, width, thickness
+export const NX = 40, NY = 28;                          // grid cells
+export const DX = BOARD.L / NX;                         // 2.5 mm square cells
+export const CHIP = { x0: 12, x1: 17, y0: 12, y1: 17 }; // 12.5 mm square chip, a third of the way along
+export const T_AIR = 25;
+export const T_MAX = 85;
+
+const K_FR4 = 0.3, K_CU = 401, T_CU = 35e-6;           // W/m·K, W/m·K, m (1 oz copper)
+const AIR = { k: 0.02662, nu: 1.702e-5, Pr: 0.7255 };   // air near 40 °C
+
+// layers in parallel along the board
+export function kIn(n) {
+  return (K_FR4 * (BOARD.t - n * T_CU) + K_CU * n * T_CU) / BOARD.t;
+}
+
+// local laminar flat-plate h at each column centre, from the leading edge
+export function hColumns(v) {
+  const h = new Float64Array(NX);
+  for (let i = 0; i < NX; i++) {
+    const x = (i + 0.5) * DX;
+    const re = v * x / AIR.nu;
+    h[i] = 0.332 * Math.sqrt(re) * Math.cbrt(AIR.Pr) * AIR.k / x;
+  }
+  return h;
+}
+
+export function hAverage(v) {
+  const re = v * BOARD.L / AIR.nu;
+  return 0.664 * Math.sqrt(re) * Math.cbrt(AIR.Pr) * AIR.k / BOARD.L;
+}
+
+const isChip = (i, j) => i >= CHIP.x0 && i < CHIP.x1 && j >= CHIP.y0 && j < CHIP.y1;
+const CHIP_CELLS = (CHIP.x1 - CHIP.x0) * (CHIP.y1 - CHIP.y0);
+
+// Gauss-Seidel/SOR steady state: returns the temperature field and the chip's max temperature
+export function steady(n, v, power, iters = 900, T0) {
+  const G = kIn(n) * BOARD.t;                 // sheet conductance between square cells, W/K
+  const hc = hColumns(v);
+  const A = DX * DX;
+  const q = power / CHIP_CELLS;
+  const T = T0 ? Float64Array.from(T0) : new Float64Array(NX * NY).fill(T_AIR);
+  const w = 1.85;
+  for (let it = 0; it < iters; it++) {
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const k = j * NX + i;
+      const gl = 2 * hc[i] * A;
+      let sumG = gl, sumGT = gl * T_AIR;
+      if (i > 0) { sumG += G; sumGT += G * T[k - 1]; }
+      if (i < NX - 1) { sumG += G; sumGT += G * T[k + 1]; }
+      if (j > 0) { sumG += G; sumGT += G * T[k - NX]; }
+      if (j < NY - 1) { sumG += G; sumGT += G * T[k + NX]; }
+      const src = isChip(i, j) ? q : 0;
+      const tn = (sumGT + src) / sumG;
+      T[k] += w * (tn - T[k]);
+    }
+  }
+  return { T, chip: chipMax(T) };
+}
+
+export function chipMax(T) {
+  let m = -Infinity;
+  for (let j = CHIP.y0; j < CHIP.y1; j++) for (let i = CHIP.x0; i < CHIP.x1; i++) m = Math.max(m, T[j * NX + i]);
+  return m;
+}
+
+// one explicit transient step for the live view; heat capacity scaled so the board settles in seconds
+export function makeTransient() {
+  const T = new Float64Array(NX * NY).fill(T_AIR);
+  const Tn = new Float64Array(NX * NY);
+  const Ccell = 3e-4;                           // J/K per cell (scaled for gameplay)
+  return {
+    T,
+    step(dt, n, hc, power) {
+      const G = kIn(n) * BOARD.t, A = DX * DX, q = power / CHIP_CELLS;
+      const gmax = 4 * G + 2 * Math.max(...hc) * A;
+      const sub = Math.max(1, Math.ceil(dt * gmax / (0.45 * Ccell)));
+      const h = dt / sub;
+      for (let s = 0; s < sub; s++) {
+        for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+          const k = j * NX + i, t = T[k];
+          let flow = 2 * hc[i] * A * (T_AIR - t) + (isChip(i, j) ? q : 0);
+          if (i > 0) flow += G * (T[k - 1] - t);
+          if (i < NX - 1) flow += G * (T[k + 1] - t);
+          if (j > 0) flow += G * (T[k - NX] - t);
+          if (j < NY - 1) flow += G * (T[k + NX] - t);
+          Tn[k] = t + h * flow / Ccell;
+        }
+        T.set(Tn);
+      }
+      return chipMax(T);
+    },
+  };
+}
