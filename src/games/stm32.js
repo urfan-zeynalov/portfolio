@@ -3,7 +3,7 @@
 // A logic-analyzer trace records every signal you drive.
 import { C, W, H, clamp, text, panel, hud, meter, popups, rng } from './_kit.js';
 
-const MSG = '13 ONLINE';
+const MSG = 'URFAN ONLINE';
 const RUN_TIME = 60, MAX_ERR = 8;
 const TICK = 0.8;                       // SysTick period shown (scaled way down so humans can play)
 const SPEED = 170;                      // lane scroll px/s

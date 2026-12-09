@@ -1,4 +1,4 @@
-// Shared drawing helpers for the 13 SYSTEM games. Files starting with "_" are not games.
+// Shared drawing helpers for the portfolio games. Files starting with "_" are not games.
 export const C = {
   bg: '#141214', bg2: '#201C1E', grid: '#2A2426', line: '#3A3436',
   ink: '#ECE6DC', dim: '#A79F97', faint: '#5A5052',

@@ -1,4 +1,4 @@
-// 13 SYSTEM: boot → title → character select → cartridge load → game.
+// portfolio: boot → title → character select → cartridge load → game.
 import { createInput } from './input.js';
 import { createRunner } from './runner.js';
 import { sound } from './sound.js';
@@ -55,8 +55,8 @@ const runner = createRunner({ canvas, ui: $('.game-ui'), input, reduced: reduced
 
 // ── boot ──────────────────────────────────────────────────────────────────
 const BOOT = [
-  '13 SYSTEM BIOS v1.0',
-  'OWNER ........ 13',
+  'BIOS v1.0',
+  'OWNER ........ URFAN ZEYNALOV',
   'MEMORY TEST .. 64K <ok>OK</ok>',
   'VIDEO ........ CRT 640x480 <ok>OK</ok>',
   `CARTRIDGES ... ${projects.length} FOUND (${projects.filter(p => p.status === 'locked').length} LOCKED)`,

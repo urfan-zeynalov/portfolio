@@ -54,9 +54,9 @@ function header(current) {
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <nav class="nav" aria-label="Main">
-    <a class="brand" href="${href('')}#console" aria-label="13 SYSTEM home: the console">
+    <a class="brand" href="${href('')}#console" aria-label="Urfan Zeynalov home: the console">
       <svg class="brand-mark" viewBox="0 0 16 12" width="32" height="24" aria-hidden="true" shape-rendering="crispEdges"><rect x="1" y="0" width="14" height="12" fill="currentColor"/><rect x="3" y="2" width="7" height="6" fill="#141214"/><rect x="4" y="3" width="2" height="1" fill="#E0505F"/><rect x="11" y="3" width="2" height="2" fill="#B32A3C"/><rect x="11" y="6" width="2" height="2" fill="#B32A3C"/><rect x="3" y="9" width="3" height="1" fill="#141214"/></svg>
-      <span>13 SYSTEM</span>
+      <span>Urfan Zeynalov</span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list">Menu</button>
     <ul class="nav-list" id="nav-list">${links}<li><a class="nav-cv" href="${href('cv.pdf')}" download>CV</a></li></ul>
@@ -67,7 +67,7 @@ function header(current) {
 function footer() {
   return `<footer class="site-foot">
   <div class="wrap foot-grid">
-    <p class="foot-brand"><span class="px">13 SYSTEM</span></p>
+    <p class="foot-brand"><span class="px">Urfan Zeynalov</span></p>
     <ul class="foot-links">
       <li><a href="${site.github}" rel="me noopener" target="_blank">GitHub</a></li>
       <li><a href="${site.linkedin}" rel="me noopener" target="_blank">LinkedIn</a></li>
@@ -160,9 +160,9 @@ function consoleMarkup() {
           <div class="scr scr-off"><button class="scr-power" type="button" data-act="power">Power on</button></div>
           <div class="scr scr-boot" aria-hidden="true"><pre class="boot-lines"></pre></div>
           <div class="scr scr-title">
-            <p class="t-logo">13<span>SYSTEM</span></p>
+            <p class="t-logo">URFAN<span>ZEYNALOV</span></p>
             <button class="t-start" type="button" data-act="start">Press start</button>
-            <p class="t-sub">PLAYER 1 · 13</p>
+            <p class="t-sub">PLAYER 1 · URFAN</p>
           </div>
           <div class="scr scr-select"></div>
           <div class="scr scr-load" aria-live="polite"><p class="ld-title">Loading</p><p class="ld-name"></p><div class="ld-bar"><span></span></div><p class="ld-hint">Reading cartridge…</p></div>
@@ -170,7 +170,7 @@ function consoleMarkup() {
           <div class="scr scr-game"><canvas class="game-canvas" width="640" height="480" aria-label="Game screen"></canvas><div class="game-ui"></div></div>
         </div>
       </div>
-      <p class="r3-name" aria-hidden="true">13<span>SYSTEM</span></p>
+      <p class="r3-name" aria-hidden="true">URFAN<span>ZEYNALOV</span></p>
       <div class="r3-meta">
         <button class="pill" type="button" data-btn="select">Select</button>
         <button class="pill" type="button" data-btn="start">Start</button>
@@ -205,7 +205,7 @@ export function homePage(posts) {
   const body = `
 <section class="hero wrap" id="console" aria-labelledby="hero-title">
   <div class="hero-intro">
-    <p class="kicker px">Player 1 · 13</p>
+    <p class="kicker px">Player 1 · Urfan</p>
     <h1 id="hero-title">Urfan Zeynalov</h1>
     <p class="lede">EEE student at ADA University. I learn embedded systems and robotics by building the hardware myself.</p>
     <p class="lede-2">Every project here is a cartridge. Press start, pick one, and play it to see how it works.</p>
@@ -219,7 +219,7 @@ export function homePage(posts) {
   <div class="sec-head"><p class="kicker px">01 · About</p><h2 id="about-h">Wire it, flash it, measure it.</h2></div>
   <div class="about-grid">
     <div class="about-copy reveal">
-      <p>I'm Urfan, 13 online. I study Electrical and Electronic Engineering at ADA University in Azerbaijan, and in 2027 I join Politecnico di Torino on a dual degree.</p>
+      <p>I'm Urfan. I study Electrical and Electronic Engineering at ADA University in Azerbaijan, and in 2027 I join Politecnico di Torino on a dual degree.</p>
       <p>My focus is embedded systems and robotics, the place where code has to move something real. I taught myself the hardware side by building it: a part only makes sense to me once I've wired it up and watched it on a meter or a logic analyzer.</p>
       <p><a class="link-arrow" href="${href('about/')}">More about me</a></p>
     </div>
@@ -268,7 +268,7 @@ export function aboutPage() {
   const body = `<article class="wrap prose-page">
   <p class="kicker px">About</p>
   <h1>Urfan Zeynalov</h1>
-  <p class="lede">EEE student at ADA University, online as 13. Embedded systems and robotics, learned by building real hardware.</p>
+  <p class="lede">EEE student at ADA University. Embedded systems and robotics, learned by building real hardware.</p>
   <div class="prose">
     <h2>Who I am</h2>
     <p>I study Electrical and Electronic Engineering at ADA University in Azerbaijan. In 2027 I join Politecnico di Torino on a dual degree.</p>
@@ -285,7 +285,7 @@ export function aboutPage() {
     <p class="hero-cta"><a class="btn btn-red" href="${href('cv.pdf')}" download>Download CV</a><a class="btn" href="${href('')}#contact">Contact</a></p>
   </div>
 </article>`;
-  return page({ title: 'About · 13 SYSTEM', description: 'About Urfan Zeynalov (13): EEE student at ADA University, joining Politecnico di Torino on a dual degree in 2027.', path: 'about/', current: 'about/', body });
+  return page({ title: 'About · Urfan Zeynalov', description: 'About Urfan Zeynalov: EEE student at ADA University, joining Politecnico di Torino on a dual degree in 2027.', path: 'about/', current: 'about/', body });
 }
 
 export function projectsIndexPage() {
@@ -293,7 +293,7 @@ export function projectsIndexPage() {
   <div class="sec-head"><p class="kicker px">Cartridges</p><h1>Projects</h1><p class="sec-sub">Each one has a case study and a playable mini-game on the console.</p></div>
   <ul class="cards">${projects.map(projectCard).join('')}</ul>
 </section>`;
-  return page({ title: 'Projects · 13 SYSTEM', description: 'Embedded and robotics projects by Urfan Zeynalov: robotic arm, STM32 bring-up, PWM motor control and a motor switch circuit.', path: 'projects/', current: 'projects/', body });
+  return page({ title: 'Projects · Urfan Zeynalov', description: 'Embedded and robotics projects by Urfan Zeynalov: robotic arm, STM32 bring-up, PWM motor control and a motor switch circuit.', path: 'projects/', current: 'projects/', body });
 }
 
 const paras = v => (Array.isArray(v) ? v : [v]).map(t => `<p>${esc(t)}</p>`).join('');
@@ -343,7 +343,7 @@ export function caseStudyPage(p) {
   </div>
   <nav class="cs-nav" aria-label="More projects"><a href="${href(`projects/${prev.slug}/`)}">Previous: ${esc(prev.name)}</a><a href="${href('projects/')}">All projects</a><a href="${href(`projects/${next.slug}/`)}">Next: ${esc(next.name)}</a></nav>
 </article>`;
-  return page({ title: `${p.name} · 13 SYSTEM`, description: `${p.name}: ${p.blurb}`, path: `projects/${p.slug}/`, current: 'projects/', body });
+  return page({ title: `${p.name} · Urfan Zeynalov`, description: `${p.name}: ${p.blurb}`, path: `projects/${p.slug}/`, current: 'projects/', body });
 }
 
 export function logIndexPage(posts) {
@@ -351,7 +351,7 @@ export function logIndexPage(posts) {
   <div class="sec-head"><p class="kicker px">Build log</p><h1>Notes from the bench</h1><p class="sec-sub">Short dated posts on what I built, what broke and what I measured.</p></div>
   ${logList(posts)}
 </section>`;
-  return page({ title: 'Build log · 13 SYSTEM', description: 'Build log by Urfan Zeynalov: short notes on embedded and robotics builds.', path: 'log/', current: 'log/', body });
+  return page({ title: 'Build log · Urfan Zeynalov', description: 'Build log by Urfan Zeynalov: short notes on embedded and robotics builds.', path: 'log/', current: 'log/', body });
 }
 
 export function logPostPage(post) {
@@ -361,7 +361,7 @@ export function logPostPage(post) {
   <div class="prose">${post.html}</div>
   <p class="cs-nav"><a href="${href('log/')}">All posts</a></p>
 </article>`;
-  return page({ title: `${post.title} · 13 SYSTEM`, description: post.summary || post.title, path: `log/${post.slug}/`, current: 'log/', body });
+  return page({ title: `${post.title} · Urfan Zeynalov`, description: post.summary || post.title, path: `log/${post.slug}/`, current: 'log/', body });
 }
 
 export function notFoundPage() {
@@ -375,5 +375,5 @@ export function notFoundPage() {
   <p class="lede">This page isn't in the console. Blow on the cartridge and try again, or head back.</p>
   <p class="hero-cta"><a class="btn btn-red" href="${href('')}#console">Back to the console</a><a class="btn" href="${href('projects/')}">All projects</a></p>
 </section>`;
-  return page({ title: 'No disc · 13 SYSTEM', description: 'Page not found.', path: '404.html', body, bodyClass: 'is-404' });
+  return page({ title: 'No disc · Urfan Zeynalov', description: 'Page not found.', path: '404.html', body, bodyClass: 'is-404' });
 }

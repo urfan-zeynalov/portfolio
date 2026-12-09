@@ -41,7 +41,7 @@ async function portrait(name, size = 64) {
   console.log('portrait', name);
 }
 
-// Share image (1200×630): a CRT screen with the 13 SYSTEM title, drawn as SVG.
+// Share image (1200×630): a CRT screen with the portfolio title, drawn as SVG.
 async function ogImage() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs><pattern id="d" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.4" fill="#CFC7BB"/></pattern>
@@ -50,10 +50,10 @@ async function ogImage() {
   <rect x="90" y="60" width="1020" height="510" rx="36" fill="#E4DDD1" stroke="#1C1A1B" stroke-width="4"/>
   <rect x="140" y="100" width="920" height="400" rx="20" fill="#2A2628"/>
   <rect x="170" y="125" width="860" height="350" rx="10" fill="#141214"/>
-  <text x="600" y="290" text-anchor="middle" font-family="Consolas, monospace" font-weight="700" font-size="150" fill="#B32A3C">13</text>
-  <text x="594" y="284" text-anchor="middle" font-family="Consolas, monospace" font-weight="700" font-size="150" fill="#ECE6DC">13</text>
-  <text x="600" y="350" text-anchor="middle" font-family="Consolas, monospace" font-size="40" letter-spacing="22" fill="#E0505F">SYSTEM</text>
-  <text x="600" y="430" text-anchor="middle" font-family="Consolas, monospace" font-size="26" fill="#A79F97">URFAN ZEYNALOV · EMBEDDED + ROBOTICS</text>
+  <text x="600" y="268" text-anchor="middle" font-family="Consolas, monospace" font-weight="700" font-size="104" fill="#B32A3C">URFAN</text>
+  <text x="595" y="263" text-anchor="middle" font-family="Consolas, monospace" font-weight="700" font-size="104" fill="#ECE6DC">URFAN</text>
+  <text x="600" y="345" text-anchor="middle" font-family="Consolas, monospace" font-size="52" letter-spacing="14" fill="#E0505F">ZEYNALOV</text>
+  <text x="600" y="425" text-anchor="middle" font-family="Consolas, monospace" font-size="26" fill="#A79F97">EMBEDDED SYSTEMS + ROBOTICS · EEE</text>
   <rect x="170" y="125" width="860" height="350" rx="10" fill="url(#s)"/>
   <circle cx="155" cy="300" r="6" fill="#E0505F"/>
   </svg>`;

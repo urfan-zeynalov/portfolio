@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// 13 SYSTEM project data. ONE file drives the character select screen,
+// portfolio project data. ONE file drives the character select screen,
 // the mini-game loader and every case-study page.
 //
 // To add a project + game later:

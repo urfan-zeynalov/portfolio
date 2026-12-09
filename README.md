@@ -1,6 +1,6 @@
-# 13 SYSTEM
+# Urfan Zeynalov · Portfolio
  
-Hi, I'm Urfan (13). I study Electrical and Electronics Engineering and I'm teaching myself embedded systems and robotics by building things. This repo is my portfolio.
+Hi, I'm Urfan. I study Electrical and Electronics Engineering and I'm teaching myself embedded systems and robotics by building things. This repo is my portfolio.
  
 ▶ **Play it:** https://urfan-zeynalov.github.io/portfolio/
  
