@@ -56,7 +56,7 @@ export const projects = [
   },
   {
     slug: 'pcb-copper-cooling',
-    name: 'PCB Copper Cooling',
+    name: 'PCB Copper & Fin Cooling',
     short: 'CFD',
     class: 'Thermal / CFD',
     status: 'progress',
@@ -67,20 +67,23 @@ export const projects = [
       { name: 'SpaceClaim / DesignModeler', qty: 1 },
       { name: '3 W motor-driver IC (model)', qty: 1 },
       { name: '1 oz copper layers', qty: 4 },
+      { name: 'Aluminium fin shapes', qty: 4 },
     ],
-    blurb: 'A CFD study in ANSYS Fluent: how many copper layers a PCB needs to keep a 3 W motor-driver chip below 85 °C, and why adding more copper eventually stops helping.',
+    blurb: 'A CFD study in ANSYS Fluent on cooling a 3 W motor-driver chip: how many copper layers the PCB needs, which fin shape works best, and whether copper, fins or both is the best way to keep it under 85 °C.',
     repo: null,
     caseStudy: {
       problem: [
         'A small motor-driver chip, the H-bridge that drives DC motors in robots, usually has no heat sink. It pushes about 3 W through a pad into the PCB, and the board has to spread that heat and lose it to the air.',
-        'Bare FR-4 conducts heat poorly, so the copper layers inside the board do the spreading. The design question: what is the smallest number of 1 oz copper layers that keeps the chip below 85 °C, and why does more copper eventually stop helping?',
+        'Bare FR-4 conducts heat poorly, so there are two ways to help: copper layers inside the board that spread the heat, or a heat sink with fins on top of the chip. The study asks three questions:',
+        '1. What is the smallest number of 1 oz copper layers that keeps the chip below 85 °C, and why does more copper eventually stop helping? 2. For the same amount of aluminium, which fin shape cools best? 3. Copper, fins, or both: what is the best overall cooling strategy?',
       ],
       approach: [
         'I build the geometry, mesh it, and solve it in ANSYS Fluent as a conjugate heat transfer problem: a 10 × 10 × 1 mm silicon chip on an 80 × 60 × 1.6 mm board, in a duct with air at 1.5 m/s and 25 °C.',
-        'The board is modelled as one solid with direction-dependent conductivity: copper layers in parallel along the board, in series across it. I compare four designs with 0, 1, 2 and 4 copper layers.',
-        'Every Fluent result gets checked against hand calculations: flat-plate convection, the board treated as a fin, and the chip-to-air thermal resistance.',
+        'The board is modelled as one solid with direction-dependent conductivity: copper layers in parallel along the board, in series across it.',
+        'Nine designs in total. A to D change only the copper: 0, 1, 2 and 4 layers. E to H put an aluminium heat sink on the chip with four classic fin shapes, all with the same fin volume: straight rectangular, straight triangular, cylindrical pin and conical pin. Design I combines copper and fins.',
+        'Every Fluent result gets checked against hand calculations: flat-plate convection, fin efficiency for each fin shape, the board treated as a fin, and the chip-to-air thermal resistance.',
       ],
-      next: 'Run all four designs, validate them against the hand calculations, and pick the board that keeps the chip cool with the fewest copper layers.',
+      next: 'Run all nine designs, validate them against the hand calculations, and pick the best overall cooling strategy for a motor-driver chip.',
     },
   },
   {

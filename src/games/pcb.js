@@ -28,7 +28,7 @@ function colour(t) {
 
 export default {
   id: 'pcb',
-  title: 'PCB Copper Cooling',
+  title: 'Heat Spreader',
   goal: `You design the board while it runs. A motor-driver chip steps up from 1 W to 4 W. Add copper layers and fan speed to keep it under ${T_MAX} °C, but every layer and every bit of airflow costs points. Survive all four power steps.`,
   controls: [
     ['▲ ▼', 'Copper layers (0 to 4)'],
