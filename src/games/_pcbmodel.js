@@ -34,21 +34,76 @@ export function hAverage(v) {
   return 0.664 * Math.sqrt(re) * Math.cbrt(AIR.Pr) * AIR.k / BOARD.L;
 }
 
+
+// ── aluminium heat sink on the chip: four textbook fin shapes with the SAME total fin volume ──
+// All shapes share the chip footprint (12.5 mm square), 30 mm fin height and one h, taken from
+// laminar flow along the 12.5 mm sink. Efficiencies are the classic fin-efficiency results.
+const K_AL = 237;
+const HS = { w: CHIP_SIZE(), L: 0.03 };
+function CHIP_SIZE() { return 5 * 0.0025; }
+const VOL = 5 * 0.0005 * HS.w * HS.L;                   // total fin volume, set by 5 plates 0.5 mm thick
+
+function besselI(nu, x) {                                // modified Bessel function of the first kind
+  let sum = 0, term = Math.pow(x / 2, nu);
+  for (let k = 1; k <= nu; k++) term /= k;
+  for (let k = 0; k < 40; k++) {
+    sum += term;
+    term *= (x / 2) * (x / 2) / ((k + 1) * (k + 1 + nu));
+  }
+  return sum;
+}
+
+export const SINKS = [
+  { id: 'none', name: 'NO HEAT SINK', short: 'NONE' },
+  { id: 'rect', name: 'STRAIGHT RECTANGULAR', short: 'RECT', count: 5 },
+  { id: 'tri', name: 'STRAIGHT TRIANGULAR', short: 'TRI', count: 5 },
+  { id: 'pin', name: 'CYLINDRICAL PIN', short: 'PIN', count: 16 },
+  { id: 'cone', name: 'CONICAL PIN', short: 'CONE', count: 16 },
+];
+
+export function hSink(v) {
+  const re = v * HS.w / AIR.nu;
+  return 0.664 * Math.sqrt(re) * Math.cbrt(AIR.Pr) * AIR.k / HS.w;
+}
+
+// returns { G (W/K from chip to air through the sink), eta (fin efficiency), area (fin area, m²) }
+export function sink(id, v) {
+  if (id === 'none') return { G: 0, eta: 0, area: 0 };
+  const h = hSink(v), L = HS.L, w = HS.w;
+  const s = SINKS.find(x => x.id === id), n = s.count, vEach = VOL / n;
+  let eta, area, foot;
+  if (id === 'rect') {
+    const t = vEach / (w * L), m = Math.sqrt(2 * h / (K_AL * t)), Lc = L + t / 2;
+    eta = Math.tanh(m * Lc) / (m * Lc); area = 2 * w * Lc; foot = t * w;
+  } else if (id === 'tri') {
+    const t = 2 * vEach / (w * L), m = Math.sqrt(2 * h / (K_AL * t)), x = 2 * m * L;
+    eta = besselI(1, x) / (m * L * besselI(0, x)); area = 2 * w * Math.sqrt(L * L + (t / 2) ** 2); foot = t * w;
+  } else if (id === 'pin') {
+    const D = Math.sqrt(4 * vEach / (Math.PI * L)), m = Math.sqrt(4 * h / (K_AL * D)), Lc = L + D / 4;
+    eta = Math.tanh(m * Lc) / (m * Lc); area = Math.PI * D * Lc; foot = Math.PI * D * D / 4;
+  } else {
+    const D = Math.sqrt(12 * vEach / (Math.PI * L)), m = Math.sqrt(4 * h / (K_AL * D)), x = 2 * Math.SQRT2 * m * L;
+    eta = 2 * besselI(2, x) / (Math.SQRT2 * m * L * besselI(1, x)); area = Math.PI * D / 2 * Math.sqrt(L * L + (D / 2) ** 2); foot = Math.PI * D * D / 4;
+  }
+  const exposed = Math.max(0, w * w - n * foot);
+  return { G: n * eta * h * area + h * exposed, eta, area: n * area };
+}
+
 const isChip = (i, j) => i >= CHIP.x0 && i < CHIP.x1 && j >= CHIP.y0 && j < CHIP.y1;
 const CHIP_CELLS = (CHIP.x1 - CHIP.x0) * (CHIP.y1 - CHIP.y0);
 
 // Gauss-Seidel/SOR steady state: returns the temperature field and the chip's max temperature
-export function steady(n, v, power, iters = 900, T0) {
+export function steady(n, v, power, iters = 900, T0, gSink = 0) {
   const G = kIn(n) * BOARD.t;                 // sheet conductance between square cells, W/K
   const hc = hColumns(v);
   const A = DX * DX;
-  const q = power / CHIP_CELLS;
+  const q = power / CHIP_CELLS, gs = gSink / CHIP_CELLS;
   const T = T0 ? Float64Array.from(T0) : new Float64Array(NX * NY).fill(T_AIR);
   const w = 1.85;
   for (let it = 0; it < iters; it++) {
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
       const k = j * NX + i;
-      const gl = 2 * hc[i] * A;
+      const gl = 2 * hc[i] * A + (isChip(i, j) ? gs : 0);
       let sumG = gl, sumGT = gl * T_AIR;
       if (i > 0) { sumG += G; sumGT += G * T[k - 1]; }
       if (i < NX - 1) { sumG += G; sumGT += G * T[k + 1]; }
@@ -75,15 +130,15 @@ export function makeTransient() {
   const Ccell = 3e-4;                           // J/K per cell (scaled for gameplay)
   return {
     T,
-    step(dt, n, hc, power) {
-      const G = kIn(n) * BOARD.t, A = DX * DX, q = power / CHIP_CELLS;
-      const gmax = 4 * G + 2 * Math.max(...hc) * A;
+    step(dt, n, hc, power, gSink = 0) {
+      const G = kIn(n) * BOARD.t, A = DX * DX, q = power / CHIP_CELLS, gs = gSink / CHIP_CELLS;
+      const gmax = 4 * G + 2 * Math.max(...hc) * A + gs;
       const sub = Math.max(1, Math.ceil(dt * gmax / (0.45 * Ccell)));
       const h = dt / sub;
       for (let s = 0; s < sub; s++) {
         for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
           const k = j * NX + i, t = T[k];
-          let flow = 2 * hc[i] * A * (T_AIR - t) + (isChip(i, j) ? q : 0);
+          let flow = 2 * hc[i] * A * (T_AIR - t) + (isChip(i, j) ? q + gs * (T_AIR - t) : 0);
           if (i > 0) flow += G * (T[k - 1] - t);
           if (i < NX - 1) flow += G * (T[k + 1] - t);
           if (j > 0) flow += G * (T[k - NX] - t);
