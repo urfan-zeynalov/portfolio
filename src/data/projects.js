@@ -115,10 +115,10 @@ export const projects = [
             ],
           },
           figs: [
-            { src: 'design-a.webp', w: 1100, h: 484, alt: "Board temperature contour for Design A, bare FR-4: the heat stays trapped around the chip.", caption: "Design A · bare FR-4 · 285.4 °C" },
-            { src: 'design-b.webp', w: 1100, h: 555, alt: "Board temperature contour for Design B, one copper layer: heat spreads further from the chip.", caption: "Design B · 1 copper layer · 116.3 °C" },
-            { src: 'design-c.webp', w: 1100, h: 555, alt: "Board temperature contour for Design C, two copper layers.", caption: "Design C · 2 copper layers · 98.0 °C" },
-            { src: 'design-d.webp', w: 1100, h: 555, alt: "Board temperature contour for Design D, four copper layers: the whole board warms evenly.", caption: "Design D · 4 copper layers · 84.9 °C" },
+            { src: 'design-a.webp', w: 1100, h: 560, alt: "Board temperature contour for Design A, bare FR-4: the heat stays trapped around the chip.", caption: "Design A · bare FR-4 · 285.4 °C" },
+            { src: 'design-b.webp', w: 1100, h: 560, alt: "Board temperature contour for Design B, one copper layer: heat spreads further from the chip.", caption: "Design B · 1 copper layer · 116.3 °C" },
+            { src: 'design-c.webp', w: 1100, h: 560, alt: "Board temperature contour for Design C, two copper layers.", caption: "Design C · 2 copper layers · 98.0 °C" },
+            { src: 'design-d.webp', w: 1100, h: 560, alt: "Board temperature contour for Design D, four copper layers: the whole board warms evenly.", caption: "Design D · 4 copper layers · 84.9 °C" },
           ],
           points: [
             'At least 4 copper layers are needed to keep the chip at or below 85 °C, and even then there is no safety margin.',
@@ -139,10 +139,10 @@ export const projects = [
             ],
           },
           figs: [
-            { src: 'design-g.webp', w: 1100, h: 501, alt: "Temperature contour for Design G, cylindrical pin fins on a bare board.", caption: "Design G · cylindrical pins · 94.1 °C" },
-            { src: 'design-e.webp', w: 1100, h: 514, alt: "Temperature contour for Design E, straight rectangular fins on a bare board.", caption: "Design E · rectangular fins · 94.9 °C" },
-            { src: 'design-f.webp', w: 1100, h: 509, alt: "Temperature contour for Design F, straight triangular fins on a bare board.", caption: "Design F · triangular fins · 96.5 °C" },
-            { src: 'design-h.webp', w: 1100, h: 509, alt: "Temperature contour for Design H, conical pin fins on a bare board.", caption: "Design H · conical pins · 111.3 °C" },
+            { src: 'design-g.webp', w: 1100, h: 560, alt: "Temperature contour for Design G, cylindrical pin fins on a bare board.", caption: "Design G · cylindrical pins · 94.1 °C" },
+            { src: 'design-e.webp', w: 1100, h: 560, alt: "Temperature contour for Design E, straight rectangular fins on a bare board.", caption: "Design E · rectangular fins · 94.9 °C" },
+            { src: 'design-f.webp', w: 1100, h: 560, alt: "Temperature contour for Design F, straight triangular fins on a bare board.", caption: "Design F · triangular fins · 96.5 °C" },
+            { src: 'design-h.webp', w: 1100, h: 560, alt: "Temperature contour for Design H, conical pin fins on a bare board.", caption: "Design H · conical pins · 111.3 °C" },
           ],
           points: [
             'A 10 mm aluminium heat sink on a bare board (E, 94.9 °C) beats a 2-layer copper board without fins (C, 98.0 °C). 82% of the heat goes straight from the chip into the fins, so the poor board barely matters.',
@@ -161,8 +161,8 @@ export const projects = [
             ],
           },
           figs: [
-            { src: 'design-i.webp', w: 1100, h: 509, alt: "Temperature contour for Design I, four copper layers plus pin fins: the board is evenly warm and the chip is coolest.", caption: "Design I · 4 layers + pins · 61.1 °C" },
-            { src: 'design-j.webp', w: 1100, h: 509, alt: "Temperature contour for Design J, one copper layer plus pin fins.", caption: "Design J · 1 layer + pins · 70.8 °C" },
+            { src: 'design-i.webp', w: 1100, h: 560, alt: "Temperature contour for Design I, four copper layers plus pin fins: the board is evenly warm and the chip is coolest.", caption: "Design I · 4 layers + pins · 61.1 °C" },
+            { src: 'design-j.webp', w: 1100, h: 560, alt: "Temperature contour for Design J, one copper layer plus pin fins.", caption: "Design J · 1 layer + pins · 70.8 °C" },
           ],
           points: [
             'Copper alone (D) only just reaches the limit and fins alone (G) miss it. Together they give a real safety margin.',
