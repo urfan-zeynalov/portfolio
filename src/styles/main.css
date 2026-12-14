@@ -395,3 +395,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 .data-table tr.hl td{background:rgba(179,42,60,.08);font-weight:700}
 .cs-points{padding-left:1.2em;margin:0 0 1em}
 .cs-points li{margin-bottom:.5em}
+.media-grid{align-items:stretch}
+.media-grid .cs-fig{display:flex;flex-direction:column}
+.media-grid .cs-fig img{aspect-ratio:1100/560;object-fit:cover}
+.media-grid .cs-fig figcaption{flex:1}
