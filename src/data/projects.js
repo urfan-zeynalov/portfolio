@@ -70,7 +70,7 @@ export const projects = [
       { name: 'Aluminium fin shapes', qty: 4 },
     ],
     blurb: 'Ten ANSYS Fluent designs for cooling a 3 W motor-driver chip through its PCB. Best answer: a cheap 1-layer copper board with a small aluminium pin-fin heat sink holds the chip at 70.8 °C, 14 °C under the limit.',
-    repo: null,
+    repo: `${GH}/pcb-thermal-design`,
     caseStudy: {
       problem: [
         'A small motor-driver chip, the H-bridge that drives DC motors in robots, usually has no heat sink. It pushes about 3 W into the printed circuit board, and the board has to spread that heat and lose it to an air stream on both faces.',

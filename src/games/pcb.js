@@ -40,7 +40,7 @@ export default {
   ],
   learned: [
     'Copper layers spread the heat sideways through the board, so more of its surface works. Past a few layers that stops helping: the board area and the air set a floor.',
-    'A heat sink adds area right on the chip. With the same aluminium, each shape sheds efficiency × h × area: here the cone is the most efficient fin, but the plates win because they have the most area. (Every shape uses the same h in this game.)',
+    'Pin fins win for the same aluminium: air wraps around every pin and its boundary layer restarts, so h is higher than along a flat plate. Cones lose: their fat bases leave narrow gaps of nearly still air.',
     'Copper and fins attack different limits, so they stack. The best strategy is the cheapest mix of copper, fins and airflow that keeps the chip safe at full power.',
   ],
   create(api) {
@@ -194,11 +194,11 @@ export default {
         // fin shapes compared: same aluminium, current copper, fan and power
         panel(ctx, 418, 250, 222, 114, { title: 'FIN SHAPES · SAME ALUMINIUM' });
         SINKS.slice(1).forEach((f, i) => {
-          const y = 274 + i * 22, t = settle(s.n, f.id, v, p), eta = sink(f.id, v).eta, sel = f.id === sk.id;
+          const y = 274 + i * 22, t = settle(s.n, f.id, v, p), sel = f.id === sk.id;
           text(ctx, f.short, 426, y + 8, { size: 9, color: sel ? C.red : C.dim });
           meter(ctx, 468, y, 112, 9, (t - T_AIR) / (TMAXG - T_AIR), { color: t >= T_MAX ? C.red : sel ? C.redD : C.faint, marks: [(T_MAX - T_AIR) / (TMAXG - T_AIR)] });
           text(ctx, `${t.toFixed(0)}°`, 584, y + 8, { size: 9, color: sel ? C.ink : C.dim });
-          text(ctx, `η${Math.round(eta * 100)}`, 634, y + 8, { size: 8, color: C.dim, align: 'right' });
+          text(ctx, `h${Math.round(sink(f.id, v).h)}`, 634, y + 8, { size: 8, color: C.dim, align: 'right' });
         });
 
         // footer
@@ -209,7 +209,7 @@ export default {
         text(ctx, `A/B SINK: ${sk.short}`, 270, 392, { size: 11 });
         text(ctx, `COST ${cost.toFixed(1)}/S · EARN ${EARN}/S`, 628, 392, { size: 10, color: C.dim, align: 'right' });
         text(ctx, hot ? `TOO HOT! The chip fails after ${BURN} s above ${T_MAX} °C. Add copper, fins or air.` : 'Copper spreads heat. Fins add area on the chip. Air carries it all away.', 12, 422, { size: 11, color: hot ? C.red : C.ink });
-        text(ctx, 'Bars: where the chip settles with each fin shape. η is the fin efficiency.', 12, 446, { size: 10, color: C.dim });
+        text(ctx, 'Bars: where the chip settles with each fin shape. h shows how well the air cools that shape.', 12, 446, { size: 10, color: C.dim });
         pop.draw(ctx);
       },
     };
