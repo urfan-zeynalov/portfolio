@@ -36,12 +36,17 @@ export function hAverage(v) {
 
 
 // ── aluminium heat sink on the chip: four textbook fin shapes with the SAME total fin volume ──
-// All shapes share the chip footprint (12.5 mm square), 30 mm fin height and one h, taken from
-// laminar flow along the 12.5 mm sink. Efficiencies are the classic fin-efficiency results.
+// Layout follows the Fluent study, scaled to this chip: 10 mm tall fins, 3 plates or 9 pins/cones.
+// Each shape gets its own h: plates see laminar flow along their length (flat plate); pins and
+// cones see cross-flow (cylinder, Hilpert), so the boundary layer restarts on every pin. Dense
+// arrays lose some of that: air bypasses the pin block, and the fat cone bases leave ~0.4 mm gaps
+// of nearly still air. Efficiencies are the classic fin-efficiency results.
 const K_AL = 237;
-const HS = { w: CHIP_SIZE(), L: 0.03 };
 function CHIP_SIZE() { return 5 * 0.0025; }
-const VOL = 5 * 0.0005 * HS.w * HS.L;                   // total fin volume, set by 5 plates 0.5 mm thick
+const HS = { w: CHIP_SIZE(), L: 0.010 };
+const VOL = 212e-9 * (CHIP_SIZE() / 0.010) ** 2;        // the study's 212 mm³, scaled to this chip's footprint
+const PIN_ARRAY = 0.62;                                  // bypass around a dense pin array (vs an isolated pin)
+const CONE_GAPS = 0.42;                                  // near-still air in the narrow gaps between cone bases
 
 function besselI(nu, x) {                                // modified Bessel function of the first kind
   let sum = 0, term = Math.pow(x / 2, nu);
@@ -55,38 +60,51 @@ function besselI(nu, x) {                                // modified Bessel func
 
 export const SINKS = [
   { id: 'none', name: 'NO HEAT SINK', short: 'NONE' },
-  { id: 'rect', name: 'STRAIGHT RECTANGULAR', short: 'RECT', count: 5 },
-  { id: 'tri', name: 'STRAIGHT TRIANGULAR', short: 'TRI', count: 5 },
-  { id: 'pin', name: 'CYLINDRICAL PIN', short: 'PIN', count: 16 },
-  { id: 'cone', name: 'CONICAL PIN', short: 'CONE', count: 16 },
+  { id: 'rect', name: 'STRAIGHT RECTANGULAR', short: 'RECT', count: 3 },
+  { id: 'tri', name: 'STRAIGHT TRIANGULAR', short: 'TRI', count: 3 },
+  { id: 'pin', name: 'CYLINDRICAL PIN', short: 'PIN', count: 9 },
+  { id: 'cone', name: 'CONICAL PIN', short: 'CONE', count: 9 },
 ];
 
+// laminar flat plate along the sink (plates)
 export function hSink(v) {
   const re = v * HS.w / AIR.nu;
   return 0.664 * Math.sqrt(re) * Math.cbrt(AIR.Pr) * AIR.k / HS.w;
 }
+// cylinder in cross-flow, Hilpert correlation (pins)
+function hCross(v, D) {
+  const re = v * D / AIR.nu;
+  const [c, m] = re < 4 ? [0.989, 0.33] : re < 40 ? [0.911, 0.385] : re < 4000 ? [0.683, 0.466] : [0.193, 0.618];
+  return c * Math.pow(re, m) * Math.cbrt(AIR.Pr) * AIR.k / D;
+}
 
-// returns { G (W/K from chip to air through the sink), eta (fin efficiency), area (fin area, m²) }
+// returns { G (W/K from chip to air through the sink), eta (fin efficiency), h, area (fin area, m²) }
 export function sink(id, v) {
-  if (id === 'none') return { G: 0, eta: 0, area: 0 };
-  const h = hSink(v), L = HS.L, w = HS.w;
+  if (id === 'none') return { G: 0, eta: 0, h: 0, area: 0 };
+  const L = HS.L, w = HS.w, hb = hSink(v);
   const s = SINKS.find(x => x.id === id), n = s.count, vEach = VOL / n;
-  let eta, area, foot;
+  let eta, area, foot, h;
   if (id === 'rect') {
+    h = hb;
     const t = vEach / (w * L), m = Math.sqrt(2 * h / (K_AL * t)), Lc = L + t / 2;
     eta = Math.tanh(m * Lc) / (m * Lc); area = 2 * w * Lc; foot = t * w;
   } else if (id === 'tri') {
+    h = hb;
     const t = 2 * vEach / (w * L), m = Math.sqrt(2 * h / (K_AL * t)), x = 2 * m * L;
     eta = besselI(1, x) / (m * L * besselI(0, x)); area = 2 * w * Math.sqrt(L * L + (t / 2) ** 2); foot = t * w;
   } else if (id === 'pin') {
-    const D = Math.sqrt(4 * vEach / (Math.PI * L)), m = Math.sqrt(4 * h / (K_AL * D)), Lc = L + D / 4;
+    const D = Math.sqrt(4 * vEach / (Math.PI * L));
+    h = hCross(v, D) * PIN_ARRAY;
+    const m = Math.sqrt(4 * h / (K_AL * D)), Lc = L + D / 4;
     eta = Math.tanh(m * Lc) / (m * Lc); area = Math.PI * D * Lc; foot = Math.PI * D * D / 4;
   } else {
-    const D = Math.sqrt(12 * vEach / (Math.PI * L)), m = Math.sqrt(4 * h / (K_AL * D)), x = 2 * Math.SQRT2 * m * L;
+    const D = Math.sqrt(12 * vEach / (Math.PI * L));
+    h = hCross(v, D / 2) * CONE_GAPS;
+    const m = Math.sqrt(4 * h / (K_AL * D)), x = 2 * Math.SQRT2 * m * L;
     eta = 2 * besselI(2, x) / (Math.SQRT2 * m * L * besselI(1, x)); area = Math.PI * D / 2 * Math.sqrt(L * L + (D / 2) ** 2); foot = Math.PI * D * D / 4;
   }
   const exposed = Math.max(0, w * w - n * foot);
-  return { G: n * eta * h * area + h * exposed, eta, area: n * area };
+  return { G: n * eta * h * area + hb * exposed, eta, h, area: n * area };
 }
 
 const isChip = (i, j) => i >= CHIP.x0 && i < CHIP.x1 && j >= CHIP.y0 && j < CHIP.y1;
