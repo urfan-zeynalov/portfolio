@@ -303,6 +303,8 @@ export function projectsIndexPage() {
   return page({ title: 'Projects · Urfan Zeynalov', description: 'Embedded and robotics projects by Urfan Zeynalov: robotic arm, STM32 bring-up, PWM motor control and a motor switch circuit.', path: 'projects/', current: 'projects/', body });
 }
 
+// { head: [...], rows: [[...], ...], note } with an optional bold column via { hi: index }
+const dataTable = t => `<div class="tbl-wrap"><table class="data-table"><thead><tr>${t.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr${r.hl ? ' class="hl"' : ''}>${(r.cells || r).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${t.note ? `<p class="cs-note">${esc(t.note)}</p>` : ''}`;
 const paras = v => (Array.isArray(v) ? v : [v]).map(t => `<p>${esc(t)}</p>`).join('');
 // { src: 'file.png', alt: '...', caption: '...', w, h } stored in public/assets/projects/<slug>/
 const media = (p, m) => `<figure class="cs-fig"><img src="/assets/projects/${p.slug}/${m.src}" alt="${esc(m.alt)}"${m.w ? ` width="${m.w}" height="${m.h}"` : ''} loading="lazy" decoding="async">${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`;
@@ -342,6 +344,7 @@ export function caseStudyPage(p) {
     <div class="prose">
       <h2>The problem</h2>${paras(cs.problem)}
       <h2>The approach</h2>${paras(cs.approach)}
+      ${(cs.sections || []).map(sec => `<h2>${esc(sec.title)}</h2>${sec.paras ? paras(sec.paras) : ''}${sec.table ? dataTable(sec.table) : ''}${sec.figs ? `<div class="media-grid">${sec.figs.map(m => media(p, m)).join('')}</div>` : ''}${sec.points ? `<ul class="cs-points">${sec.points.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${sec.after ? paras(sec.after) : ''}`).join('')}
       ${cs.schematic ? `<h2>Schematic</h2>${media(p, cs.schematic)}` : ''}
       ${cs.code ? `<h2>Code</h2>${(Array.isArray(cs.code) ? cs.code : [{ code: cs.code }]).map(c => `${c.file ? `<h3 class="code-file">${esc(c.file)}</h3>` : ''}<pre class="code"><code>${esc(c.code.trim())}</code></pre>`).join('')}${cs.codeNote ? `<p class="cs-note">${esc(cs.codeNote)}</p>` : ''}` : ''}
       ${(cs.photos && cs.photos.length) || cs.video ? `<h2>${cs.video ? 'Photos and video' : 'Photos'}</h2>${cs.photos && cs.photos.length ? `<div class="media-grid">${cs.photos.map(m => media(p, m)).join('')}</div>` : ''}${cs.video ? video(cs.video) : ''}` : ''}
