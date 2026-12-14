@@ -65,25 +65,133 @@ export const projects = [
     components: [
       { name: 'ANSYS Fluent', qty: 1 },
       { name: 'SpaceClaim / DesignModeler', qty: 1 },
-      { name: '3 W motor-driver IC (model)', qty: 1 },
+      { name: '3 W motor-driver chip (model)', qty: 1 },
       { name: '1 oz copper layers', qty: 4 },
       { name: 'Aluminium fin shapes', qty: 4 },
     ],
-    blurb: 'A CFD study in ANSYS Fluent on cooling a 3 W motor-driver chip: how many copper layers the PCB needs, which fin shape works best, and whether copper, fins or both is the best way to keep it under 85 °C.',
+    blurb: 'Ten ANSYS Fluent designs for cooling a 3 W motor-driver chip through its PCB. Best answer: a cheap 1-layer copper board with a small aluminium pin-fin heat sink holds the chip at 70.8 °C, 14 °C under the limit.',
     repo: null,
     caseStudy: {
       problem: [
-        'A small motor-driver chip, the H-bridge that drives DC motors in robots, usually has no heat sink. It pushes about 3 W through a pad into the PCB, and the board has to spread that heat and lose it to the air.',
-        'Bare FR-4 conducts heat poorly, so there are two ways to help: copper layers inside the board that spread the heat, or a heat sink with fins on top of the chip. The study asks three questions:',
-        '1. What is the smallest number of 1 oz copper layers that keeps the chip below 85 °C, and why does more copper eventually stop helping? 2. For the same amount of aluminium, which fin shape cools best? 3. Copper, fins, or both: what is the best overall cooling strategy?',
+        'A small motor-driver chip, the H-bridge that drives DC motors in robots, usually has no heat sink. It pushes about 3 W into the printed circuit board, and the board has to spread that heat and lose it to an air stream on both faces.',
+        'Bare FR-4 conducts heat poorly, so there are two ways to help: copper layers inside the board that spread the heat, or a heat sink with fins right on the chip. I set out to answer three questions:',
+        '1. What is the fewest 1 oz copper layers that keeps the chip below 85 °C, and why does adding more copper eventually stop helping? 2. For the same volume of fin material, which fin shape removes the most heat? 3. Copper, fins or both: what is the cheapest design that passes?',
       ],
       approach: [
-        'I build the geometry, mesh it, and solve it in ANSYS Fluent as a conjugate heat transfer problem: a 10 × 10 × 1 mm silicon chip on an 80 × 60 × 1.6 mm board, in a duct with air at 1.5 m/s and 25 °C.',
-        'The board is modelled as one solid with direction-dependent conductivity: copper layers in parallel along the board, in series across it.',
-        'Nine designs in total. A to D change only the copper: 0, 1, 2 and 4 layers. E to H put an aluminium heat sink on the chip with four classic fin shapes, all with the same fin volume: straight rectangular, straight triangular, cylindrical pin and conical pin. Design I combines copper and fins.',
-        'Every Fluent result gets checked against hand calculations: flat-plate convection, fin efficiency for each fin shape, the board treated as a fin, and the chip-to-air thermal resistance.',
+        'Geometry: a 10 × 10 × 1 mm silicon chip (3 W) on an 80 × 60 × 1.6 mm board, in a 250 × 100 × 50 mm air duct, modelled as a half model with a symmetry plane.',
+        'CFD: ANSYS Fluent, 3D, steady, laminar, conjugate heat transfer, with air at 1.5 m/s and 25 °C. Every run converged with an energy-balance error below 0.03%.',
+        'The 35 µm copper layers are too thin to mesh, so I smeared them into one board with direction-dependent conductivity: layers in parallel along the board, in series across it.',
+        'The fins sit on a 10 × 10 × 1 mm aluminium base on the chip, are 10 mm tall, and all four shapes use the same total fin volume, about 212 mm³.',
+        'Every Fluent result is checked against hand calculations from the textbook: layer conductivities, laminar flat-plate h, board and fin efficiency, and the chip-to-air thermal resistance.',
       ],
-      next: 'Run all nine designs, validate them against the hand calculations, and pick the best overall cooling strategy for a motor-driver chip.',
+      sections: [
+        {
+          title: 'The ten designs',
+          table: {
+            head: ['Design', 'Change', 'Details'],
+            rows: [
+              ['A', '0 copper layers', 'Bare FR-4'],
+              ['B', '1 copper layer', 'Copper pour on the chip side'],
+              ['C', '2 copper layers', 'Pours on both faces'],
+              ['D', '4 copper layers', 'Two inner planes'],
+              ['E', 'Straight rectangular fins', '3 fins, 0.71 mm thick, on bare FR-4'],
+              ['F', 'Straight triangular fins', '3 fins, 1.41 mm at the base, on bare FR-4'],
+              ['G', 'Cylindrical pin fins', '9 pins, 1.73 mm diameter, on bare FR-4'],
+              ['H', 'Conical pin fins', '9 blunt cones, 2.9 mm base, 0.2 mm tip, on bare FR-4'],
+              ['I', 'Copper + fins (best performance)', '4 copper layers + pin fins (G)'],
+              ['J', 'Copper + fins (best cost)', '1 copper layer + pin fins (G)'],
+            ],
+          },
+        },
+        {
+          title: 'Part 1: copper layers',
+          table: {
+            head: ['Design', 'Copper layers', 'Max chip temp', 'Drop', '85 °C limit', 'Heat through board'],
+            rows: [
+              ['A', '0', '285.4 °C', '', 'Fails', ''],
+              ['B', '1', '116.3 °C', '−169.1 °C', 'Fails (+31.3 °C)', '85%'],
+              ['C', '2', '98.0 °C', '−18.3 °C', 'Fails (+13.0 °C)', '88%'],
+              { hl: true, cells: ['D', '4', '84.9 °C', '−13.1 °C', 'Meets by 0.09 °C', '90%'] },
+            ],
+          },
+          figs: [
+            { src: 'design-a.webp', w: 1100, h: 484, alt: "Board temperature contour for Design A, bare FR-4: the heat stays trapped around the chip.", caption: "Design A · bare FR-4 · 285.4 °C" },
+            { src: 'design-b.webp', w: 1100, h: 555, alt: "Board temperature contour for Design B, one copper layer: heat spreads further from the chip.", caption: "Design B · 1 copper layer · 116.3 °C" },
+            { src: 'design-c.webp', w: 1100, h: 555, alt: "Board temperature contour for Design C, two copper layers.", caption: "Design C · 2 copper layers · 98.0 °C" },
+            { src: 'design-d.webp', w: 1100, h: 555, alt: "Board temperature contour for Design D, four copper layers: the whole board warms evenly.", caption: "Design D · 4 copper layers · 84.9 °C" },
+          ],
+          points: [
+            'At least 4 copper layers are needed to keep the chip at or below 85 °C, and even then there is no safety margin.',
+            'Strong diminishing returns: the first layer removes 169 °C, the next three together only 31 °C. Once the board spreads heat well, convection to the air becomes the limit.',
+            'Copper alone only just reaches the limit, which is why I added the fin study.',
+          ],
+        },
+        {
+          title: 'Part 2: fin shape',
+          paras: 'All four heat sinks sit on a bare FR-4 board and hold the same volume of aluminium.',
+          table: {
+            head: ['Design', 'Fin shape', 'Max chip temp', '85 °C limit', 'Heat into heat sink'],
+            rows: [
+              { hl: true, cells: ['G', 'Cylindrical pins', '94.1 °C', 'Fails (+9.1 °C)', '82%'] },
+              ['E', 'Straight rectangular', '94.9 °C', 'Fails (+9.9 °C)', '82%'],
+              ['F', 'Straight triangular', '96.5 °C', 'Fails (+11.5 °C)', '82%'],
+              ['H', 'Conical pins', '111.3 °C', 'Fails (+26.3 °C)', '77%'],
+            ],
+          },
+          figs: [
+            { src: 'design-g.webp', w: 1100, h: 501, alt: "Temperature contour for Design G, cylindrical pin fins on a bare board.", caption: "Design G · cylindrical pins · 94.1 °C" },
+            { src: 'design-e.webp', w: 1100, h: 514, alt: "Temperature contour for Design E, straight rectangular fins on a bare board.", caption: "Design E · rectangular fins · 94.9 °C" },
+            { src: 'design-f.webp', w: 1100, h: 509, alt: "Temperature contour for Design F, straight triangular fins on a bare board.", caption: "Design F · triangular fins · 96.5 °C" },
+            { src: 'design-h.webp', w: 1100, h: 509, alt: "Temperature contour for Design H, conical pin fins on a bare board.", caption: "Design H · conical pins · 111.3 °C" },
+          ],
+          points: [
+            'A 10 mm aluminium heat sink on a bare board (E, 94.9 °C) beats a 2-layer copper board without fins (C, 98.0 °C). 82% of the heat goes straight from the chip into the fins, so the poor board barely matters.',
+            'Pin fins (G) perform best: air flows around every side of each pin, and the boundary layer restarts on each one.',
+            'Tapered fins lose here. The short aluminium fins are almost evenly hot, so tapering mostly just removes surface (F). The wide cone bases leave gaps of only about 0.4 mm, so the hottest part of each cone sits in nearly still air (H).',
+            'No fin shape alone gets under 85 °C, which leads to the combined designs.',
+          ],
+        },
+        {
+          title: 'Part 3: copper and fins together',
+          table: {
+            head: ['Design', 'Configuration', 'Max chip temp', 'Margin to 85 °C', 'Heat sink / board'],
+            rows: [
+              ['I (best performance)', '4 copper layers + pin fins', '61.1 °C', '23.9 °C', '43% / 56%'],
+              { hl: true, cells: ['J (best cost)', '1 copper layer + pin fins', '70.8 °C', '14.2 °C', '54% / 44%'] },
+            ],
+          },
+          figs: [
+            { src: 'design-i.webp', w: 1100, h: 509, alt: "Temperature contour for Design I, four copper layers plus pin fins: the board is evenly warm and the chip is coolest.", caption: "Design I · 4 layers + pins · 61.1 °C" },
+            { src: 'design-j.webp', w: 1100, h: 509, alt: "Temperature contour for Design J, one copper layer plus pin fins.", caption: "Design J · 1 layer + pins · 70.8 °C" },
+          ],
+          points: [
+            'Copper alone (D) only just reaches the limit and fins alone (G) miss it. Together they give a real safety margin.',
+            'Copper and fins work through two separate heat paths: sideways through the board, and up through the heat sink. The heat follows the easier path: with 4 layers the board carries most of it, with 1 layer the heat sink does.',
+            'The answer: a small aluminium pin-fin heat sink lets a cheap 1-layer board replace a 4-layer one and still keep a 14 °C margin. The extra three copper layers buy only about 10 °C more.',
+          ],
+        },
+        {
+          title: 'Checking against hand calculations',
+          paras: 'Every design is also solved by hand with textbook relations: the board as an annular fin of equal area, laminar flat-plate h for the board, chip and fins, and fin efficiency for each fin shape.',
+          table: {
+            head: ['Design', 'Hand calculation', 'Fluent', 'Error'],
+            rows: [
+              ['A', '266.2 °C', '285.4 °C', '−6.7%'],
+              ['B', '72.0 °C', '116.3 °C', '−38.1%'],
+              ['C', '61.0 °C', '98.0 °C', '−37.8%'],
+              ['D', '56.8 °C', '84.9 °C', '−33.1%'],
+              ['E', '96.4 °C', '94.9 °C', '+1.6%'],
+              ['F', '100.8 °C', '96.5 °C', '+4.5%'],
+              ['G', '73.5 °C', '94.1 °C', '−21.9%'],
+              ['H', '78.9 °C', '111.3 °C', '−29.1%'],
+              ['I', '45.9 °C', '61.1 °C', '−24.9%'],
+              ['J', '51.5 °C', '70.8 °C', '−27.3%'],
+            ],
+          },
+          after: 'The hand calculations get every trend right, and land within 7% where the textbook shape matches the real one (A, E, F). The circular-fin board model overstates how far copper can spread heat on the real rectangular board (B to D), and the isolated-pin model misses the air that bypasses the dense pin array (G, H).',
+        },
+      ],
+      next: 'Finish the full write-up and poster with all ten designs.',
     },
   },
   {

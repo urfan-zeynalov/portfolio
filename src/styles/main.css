@@ -386,3 +386,12 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 .cs-note{font-size:.85rem;color:var(--ink-2)}
 .cs-grid>*{min-width:0}
 .code-file{font:400 .85rem var(--mono);color:var(--ink-2);margin:1.4em 0 .5em;text-transform:none}
+/* case-study data tables and findings */
+.tbl-wrap{overflow-x:auto;margin:0 0 16px;border:2px solid var(--ink);border-radius:var(--r);background:var(--panel)}
+.data-table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:480px}
+.data-table th,.data-table td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.data-table th{font:400 .68rem var(--px);text-transform:uppercase;color:var(--ink-2);background:var(--shell-hi)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr.hl td{background:rgba(179,42,60,.08);font-weight:700}
+.cs-points{padding-left:1.2em;margin:0 0 1em}
+.cs-points li{margin-bottom:.5em}
