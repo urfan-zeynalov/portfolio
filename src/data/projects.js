@@ -38,7 +38,7 @@ export const projects = [
       { name: 'STM32F103 board', qty: 1 },
     ],
     blurb: '3× NEMA 17 with printed 36:1 cycloidal gearboxes, servo wrist, magnetic tool changer, STM32. Designed and checked against two independent simulations (reach, torque and payload, handwriting precision, tool changing) before printing a single part.',
-    repo: null, // add the repo URL here when you make one
+    repo: `${GH}/robotic-gripper-arm`,
     caseStudy: {
       sections: [
         {
