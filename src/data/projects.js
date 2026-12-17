@@ -23,35 +23,78 @@ const GH = 'https://github.com/urfan-zeynalov';
 export const projects = [
   {
     slug: 'robotic-arm',
-    name: 'Robotic Arm',
+    name: '6-DOF desktop robot arm',
     short: 'ARM',
     class: 'Mechatronics',
     status: 'progress',
     game: 'arm',
     portrait: 'arm.png',
     components: [
-      { name: 'NEMA 17 stepper', qty: 1 },
-      { name: 'TMC2209 stepper driver', qty: 1 },
-      { name: 'Servo (MG996R / MG90S)', qty: 5 },
-      { name: 'MG90S micro servo', qty: 2 },
-      { name: 'XL4016 buck converter', qty: 1 },
+      { name: 'NEMA 17 stepper', qty: 3 },
+      { name: 'A4988 stepper driver', qty: 3 },
+      { name: 'MG996R servo', qty: 1 },
+      { name: 'MG90S servo', qty: 2 },
+      { name: 'N52 magnet', qty: 6 },
       { name: 'STM32F103 board', qty: 1 },
     ],
-    blurb: 'A desktop robotic arm: a NEMA 17 stepper turns the base, five servos move the joints and gripper, and a tool changer swaps in a small linkage that writes in my handwriting. Run by an STM32F103.',
+    blurb: '3× NEMA 17 with printed 36:1 cycloidal gearboxes, servo wrist, magnetic tool changer, STM32. Designed and checked against two independent simulations (reach, torque and payload, handwriting precision, tool changing) before printing a single part.',
     repo: null, // add the repo URL here when you make one
     caseStudy: {
-      problem: [
-        'I wanted one project that teaches the whole of mechatronics at once: motors, kinematics, power and embedded control.',
-        'The goal is an arm that picks up small parts and sorts them, then swaps its gripper for a writing tool and writes in my own handwriting.',
+      sections: [
+        {
+          title: 'What it is',
+          paras: 'A desktop articulated arm (30 cm upper arm, 25 cm forearm) that can pick up a drinks can and write with a pen, and swap between the two by itself on a magnetic tool changer.',
+        },
+        {
+          title: 'Hardware',
+          points: [
+            'Base: NEMA 17, GT2 belt to a lazy Susan bearing.',
+            'Shoulder and elbow: NEMA 17 + printed 36:1 cycloidal gearboxes. The elbow motor sits low in the base and drives the elbow through two belts, so its weight stays off the arm.',
+            'Wrist pitch: MG996R through printed 2:1 spur gears.',
+            'Wrist roll: MG90S (180°). Gripper: MG90S (360°) with a rack and pinion, 0–75 mm jaws.',
+            'Tool changer: N52 magnets, pogo pins for power and signal, printed centring cone.',
+            'STM32F103, A4988 drivers, lever microswitches for homing.',
+          ],
+        },
+        {
+          title: 'Simulation first',
+          paras: 'Before building, I modelled the arm in Python, with every parameter in one config file, and cross-checked it against a second, independent simulation.',
+          points: [
+            'Payload while moving: 0.82 kg picking from the table 30 cm out, 1.03 kg held 30 cm out and 25 cm up, and 2.1 kg holding still. 36:1 carries more than twice what 25:1 does (0.82 vs 0.37 kg at 30 cm), because stepper torque drops at speed.',
+            'Reach: 63 cm horizontally. With the gripper pointing straight down it picks from 13 to 46 cm from the base, and the pen writes from 9 to 59 cm.',
+            'Handwriting: 7 mm letters land within 0.55 mm at 0.3° of gearbox backlash. Preload springs on the base and wrist keep them at 0.33 mm, even with up to 2° of backlash.',
+            'Tool changer: one swap takes 21.5 s, and docking lands within 1.1 mm (95% of the time), inside the pogo pins\' 1.5 mm tolerance.',
+          ],
+          wide: [
+            { src: 'handwriting_which_joint.webp', w: 707, h: 613, alt: 'Line chart of pen tip error against backlash for 7 mm letters. With backlash only in the base belt the error climbs steeply to about 8 mm at 2°; the wrist gears reach about 2 mm; the shoulder and elbow cycloidals stay flat near 0.3 mm.', caption: 'The simulation showed that backlash in my printed cycloidal gearboxes barely affects handwriting, because gravity keeps them loaded. The real problem is the base belt, so that\'s where the precision effort goes.' },
+            { src: 'payload_map.webp', w: 1200, h: 1075, alt: 'Four heat maps of maximum payload over gripper distance and height: gripper pointing down or horizontal, holding still or moving at 40°/s. An orange 500 g line marks where the moving arm can still carry 500 g; beyond it the colour turns light blue.', caption: 'Max payload at every position. Light blue = can\'t carry 500 g at speed. The arm is designed to work inside the orange line.' },
+            // { src: 'toolchange.gif', w: 0, h: 0, alt: 'Animation of the simulated arm docking its gripper on the tool rack and picking up the pen.', caption: 'Simulated automatic tool change: gripper to pen.' },
+          ],
+        },
+        {
+          title: 'What the simulation changed in the design',
+          points: [
+            '25:1 → 36:1 cycloidals.',
+            'Wrist gears 3:1 → 2:1 (a 180° servo through 3:1 only moves ±30°).',
+            '3 → 6 magnets (3 can\'t hold 500 g sideways).',
+            'Preload springs on the base and wrist.',
+            'Tool rack raised.',
+          ],
+        },
+        {
+          title: 'Firmware',
+          paras: 'Inverse kinematics in C for the STM32, tested against the Python version: they match within 0.001° on 3,000 random targets. A command line (switch to pen, write HELLO, pick, place) runs the same C code on a PC.',
+          // wide: [{ src: 'c_firmware_hello.webp', w: 0, h: 0, alt: 'The word HELLO drawn by the arm\'s C firmware running on a PC.', caption: 'HELLO written by the actual firmware code, running on a PC.' }],
+        },
+        {
+          title: 'Status',
+          points: [
+            'Design and simulation done.',
+            'SolidWorks base plate in progress.',
+            'Next: print the cycloidals and get the shoulder and elbow moving.',
+          ],
+        },
       ],
-      approach: [
-        'A NEMA 17 stepper turns the base through a TMC2209 driver. Five servos, a mix of MG996R and MG90S, drive the shoulder, elbow, wrist pitch, wrist roll and the gripper.',
-        'The writing tool is a small 5-bar linkage moved by two more MG90S servos. A tool changer swaps it on in place of the gripper, so the arm makes the big moves and the linkage makes the fine strokes.',
-        'An STM32F103 runs everything, and an XL4016 buck converter powers the servos.',
-        'The targets are 60 cm of reach and a 1 kg payload. The SolidWorks assembly uses gear reductions instead of bigger servos, and the structure is shaped to use as little 3D-printing filament as possible.',
-        'Right now the arm is being designed in SolidWorks, and the parts are on their way.',
-      ],
-      next: 'Assemble the arm when the parts arrive, bring up the stepper and servos on the STM32, then build the tool changer and the handwriting tool.',
     },
   },
   {

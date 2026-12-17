@@ -22,7 +22,11 @@ export const skills = {
     { name: 'Embedded C', icon: 'code' },
     { name: 'Circuit theory', icon: 'circuit' },
     { name: 'LTspice', icon: 'wave' },
-    { name: 'Python', icon: 'code' },
+    { name: 'Python (NumPy, Matplotlib)', icon: 'code' },
+    { name: 'Inverse kinematics', icon: 'robot' },
+    { name: 'Torque and dynamics analysis', icon: 'compass' },
+    { name: 'Cycloidal gearbox design', icon: 'gear' },
+    { name: 'ANSYS Fluent', icon: 'wave' },
   ],
   locked: [
     { name: 'KiCad', icon: 'pcb' },
