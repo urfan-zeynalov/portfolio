@@ -203,10 +203,18 @@ function consoleMarkup() {
 </div>`;
 }
 
+// ── facts shared by the home and About pages ─────────────────────────────────
+const facts = `<ul class="cs-points">
+        <li>Location: Baku, Azerbaijan · in Turin from February 2027</li>
+        <li>Languages: English (fluent)</li>
+      </ul>`;
+const education = `<li><span class="px">Now</span><strong>ADA University</strong><span>BSc Electrical and Electronic Engineering · expected graduation 2029</span></li>
+      <li><span class="px">Feb 2027</span><strong>Politecnico di Torino</strong><span>Dual degree · from February 2027</span></li>`;
+
 // ── pages ───────────────────────────────────────────────────────────────────
 export function homePage(posts) {
   const data = projects.map(p => ({
-    slug: p.slug, name: p.name, short: p.short, class: p.class, status: p.status,
+    slug: p.slug, aliases: p.aliases, name: p.name, short: p.short, class: p.class, status: p.status,
     game: p.game, portrait: p.portrait, components: p.components, repo: p.repo,
   }));
   const body = `
@@ -214,8 +222,9 @@ export function homePage(posts) {
   <div class="hero-intro">
     <p class="kicker px">Player 1 · Urfan</p>
     <h1 id="hero-title">Urfan Zeynalov</h1>
-    <p class="lede">EEE student at ADA University. I learn embedded systems and robotics by building the hardware myself.</p>
+    <p class="lede">Electrical and Electronic Engineering student at ADA University. I learn embedded systems and robotics by building the hardware myself.</p>
     <p class="lede-2">Every project here is a cartridge. Press start, pick one, and play it to see how it works.</p>
+    <p class="lede-2"><strong>${site.seeking}</strong></p>
     <p class="hero-cta"><button class="btn btn-red" type="button" data-hero-start>Press start</button><a class="btn" href="${href('cv.pdf')}" download>Download CV</a></p>
   </div>
   ${consoleMarkup()}
@@ -228,11 +237,11 @@ export function homePage(posts) {
     <div class="about-copy reveal">
       <p>I'm Urfan. I study Electrical and Electronic Engineering at ADA University in Azerbaijan, and in 2027 I join Politecnico di Torino on a dual degree.</p>
       <p>My focus is embedded systems and robotics, the place where code has to move something real. I taught myself the hardware side by building it: a part only makes sense to me once I've wired it up and watched it on a meter or a logic analyzer.</p>
+      ${facts}
       <p><a class="link-arrow" href="${href('about/')}">More about me</a></p>
     </div>
     <ol class="timeline reveal" aria-label="Education">
-      <li><span class="px">Now</span><strong>ADA University</strong><span>EEE student · Azerbaijan</span></li>
-      <li><span class="px">2027</span><strong>Politecnico di Torino</strong><span>Dual degree · Italy</span></li>
+      ${education}
     </ol>
   </div>
 </section>
@@ -255,7 +264,8 @@ export function homePage(posts) {
 <section class="sec wrap" id="contact" aria-labelledby="contact-h">
   <div class="contact reveal">
     <div><p class="kicker px">05 · Contact</p><h2 id="contact-h">Player 2, press start.</h2>
-    <p>Internships, projects, or a part you think I should break next. Send it over.</p></div>
+    <p>Internships, projects, or a part you think I should break next. Send it over.</p>
+    <p><strong>${site.seeking}</strong></p></div>
     <ul class="contact-links">
       <li><a class="btn btn-red" href="${gmail()}" target="_blank" rel="noopener">Email me</a></li>
       <li><button class="btn" type="button" data-copy="${site.email}">Copy email</button></li>
@@ -275,24 +285,24 @@ export function aboutPage() {
   const body = `<article class="wrap prose-page">
   <p class="kicker px">About</p>
   <h1>Urfan Zeynalov</h1>
-  <p class="lede">EEE student at ADA University. Embedded systems and robotics, learned by building real hardware.</p>
+  <p class="lede">Electrical and Electronic Engineering student at ADA University. Embedded systems and robotics, learned by building real hardware.</p>
   <div class="prose">
     <h2>Who I am</h2>
     <p>I study Electrical and Electronic Engineering at ADA University in Azerbaijan. In 2027 I join Politecnico di Torino on a dual degree.</p>
     <p>I'm self-taught on the hardware side. I learn a part by wiring it, flashing it and measuring it, then I write down what broke. Right now that means a robotic arm and bringing up a bare STM32 board.</p>
     <p>I got here by taking things apart to see what was inside, by wanting to build robots, and through my engineering classes. Superheroes played their part too, Spider-Man most of all.</p>
+    ${facts}
     <h2>Education</h2>
     <ol class="timeline">
-      <li><span class="px">Now</span><strong>ADA University</strong><span>Electrical and Electronic Engineering · Azerbaijan</span></li>
-      <li><span class="px">2027</span><strong>Politecnico di Torino</strong><span>Dual degree · Italy</span></li>
+      ${education}
     </ol>
     <h2>What I'm working toward</h2>
-    <p>Embedded systems that move things: motors, joints and robots that balance themselves. The next skills on my list are KiCad, motor control, RTOS, ROS, sensor fusion and embedded Linux. The two locked cartridges on the console, a self-balancing bot and an autonomous mapping rover, are where those come together.</p>
+    <p>Embedded systems that move things: motors, joints and robots that balance themselves. The next skills on my list are KiCad, motor control, RTOS, ROS, sensor fusion and embedded Linux.${projects.some(p => p.hidden) ? ' The two locked cartridges on the console, a self-balancing bot and an autonomous mapping rover, are where those come together.' : ''}</p>
     <p>Right now I'm looking for internships and research lab places in embedded systems and robotics, and for people who want to build hardware together. If that's you, <a href="${href('')}#contact">get in touch</a>.</p>
     <p class="hero-cta"><a class="btn btn-red" href="${href('cv.pdf')}" download>Download CV</a><a class="btn" href="${href('')}#contact">Contact</a></p>
   </div>
 </article>`;
-  return page({ title: 'About · Urfan Zeynalov', description: 'About Urfan Zeynalov: EEE student at ADA University, joining Politecnico di Torino on a dual degree in 2027.', path: 'about/', current: 'about/', body });
+  return page({ title: 'About · Urfan Zeynalov', description: 'About Urfan Zeynalov: Electrical and Electronic Engineering student at ADA University, joining Politecnico di Torino on a dual degree in 2027.', path: 'about/', current: 'about/', body });
 }
 
 export function projectsIndexPage() {
@@ -300,7 +310,7 @@ export function projectsIndexPage() {
   <div class="sec-head"><p class="kicker px">Cartridges</p><h1>Projects</h1><p class="sec-sub">Each one has a case study and a playable mini-game on the console.</p></div>
   <ul class="cards">${projects.map(projectCard).join('')}</ul>
 </section>`;
-  return page({ title: 'Projects · Urfan Zeynalov', description: 'Embedded and robotics projects by Urfan Zeynalov: robotic arm, STM32 bring-up, PWM motor control and a motor switch circuit.', path: 'projects/', current: 'projects/', body });
+  return page({ title: 'Projects · Urfan Zeynalov', description: 'Embedded and robotics projects by Urfan Zeynalov: robotic arm, STM32 bring-up, and DC motor switching and PWM speed control.', path: 'projects/', current: 'projects/', body });
 }
 
 // { head: [...], rows: [[...], ...], note } with an optional bold column via { hi: index }
@@ -345,7 +355,7 @@ export function caseStudyPage(p) {
     <div class="prose">
       ${cs.problem ? `<h2>The problem</h2>${paras(cs.problem)}` : ''}
       ${cs.approach ? `<h2>The approach</h2>${paras(cs.approach)}` : ''}
-      ${(cs.sections || []).map(sec => `<h2>${esc(sec.title)}</h2>${sec.paras ? paras(sec.paras) : ''}${sec.table ? dataTable(sec.table) : ''}${sec.figs ? `<div class="media-grid">${sec.figs.map(m => media(p, m)).join('')}</div>` : ''}${sec.points ? `<ul class="cs-points">${sec.points.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${sec.wide ? sec.wide.map(m => media(p, m)).join('') : ''}${sec.after ? paras(sec.after) : ''}`).join('')}
+      ${(cs.sections || []).map(sec => `<h2>${esc(sec.title)}</h2>${sec.paras ? paras(sec.paras) : ''}${sec.table ? dataTable(sec.table) : ''}${sec.figs ? `<div class="media-grid">${sec.figs.map(m => media(p, m)).join('')}</div>` : ''}${sec.points ? `<ul class="cs-points">${sec.points.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${sec.link ? `<p class="cs-note"><a href="${sec.link.href}" target="_blank" rel="noopener">${esc(sec.link.text)}</a></p>` : ''}${sec.wide ? sec.wide.map(m => media(p, m)).join('') : ''}${sec.after ? paras(sec.after) : ''}`).join('')}
       ${cs.schematic ? `<h2>Schematic</h2>${media(p, cs.schematic)}` : ''}
       ${cs.code ? `<h2>Code</h2>${(Array.isArray(cs.code) ? cs.code : [{ code: cs.code }]).map(c => `${c.file ? `<h3 class="code-file">${esc(c.file)}</h3>` : ''}<pre class="code"><code>${esc(c.code.trim())}</code></pre>`).join('')}${cs.codeNote ? `<p class="cs-note">${esc(cs.codeNote)}</p>` : ''}` : ''}
       ${(cs.photos && cs.photos.length) || cs.video ? `<h2>${cs.video ? 'Photos and video' : 'Photos'}</h2>${cs.photos && cs.photos.length ? `<div class="media-grid">${cs.photos.map(m => media(p, m)).join('')}</div>` : ''}${cs.video ? video(cs.video) : ''}` : ''}
@@ -374,6 +384,19 @@ export function logPostPage(post) {
 </article>`;
   return page({ title: `${post.title} · Urfan Zeynalov`, description: post.summary || post.title, path: `log/${post.slug}/`, current: 'log/', body });
 }
+
+// keeps old project links working after a merge or rename
+export const redirectPage = p => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${esc(p.name)}</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=${href(`projects/${p.slug}/`)}">
+</head>
+<body><p>This project moved: <a href="${href(`projects/${p.slug}/`)}">${esc(p.name)}</a></p></body>
+</html>
+`;
 
 export function notFoundPage() {
   const body = `<section class="wrap nodisc">

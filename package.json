@@ -8,7 +8,7 @@
     "pages": "node scripts/gen-pages.js",
     "predev": "npm run pages",
     "dev": "vite",
-    "prebuild": "npm run pages",
+    "prebuild": "npm run pages -- --prod",
     "build": "vite build",
     "preview": "vite preview",
     "assets": "node scripts/process-assets.js"

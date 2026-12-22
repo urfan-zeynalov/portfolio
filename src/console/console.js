@@ -54,12 +54,13 @@ input.bindCanvas(canvas);
 const runner = createRunner({ canvas, ui: $('.game-ui'), input, reduced: reduced(), announce, onExit: exitToSelect, caseUrl });
 
 // ── boot ──────────────────────────────────────────────────────────────────
+const lockedCount = projects.filter(p => p.status === 'locked').length;
 const BOOT = [
   'BIOS v1.0',
   'OWNER ........ URFAN ZEYNALOV',
   'MEMORY TEST .. 64K <ok>OK</ok>',
   'VIDEO ........ CRT 640x480 <ok>OK</ok>',
-  `CARTRIDGES ... ${projects.length} FOUND (${projects.filter(p => p.status === 'locked').length} LOCKED)`,
+  `CARTRIDGES ... ${projects.length} FOUND${lockedCount ? ` (${lockedCount} LOCKED)` : ''}`,
   'INPUT ........ PAD 1 <ok>READY</ok>',
   '',
   'BOOT COMPLETE.',
@@ -84,7 +85,7 @@ function toTitle() {
   setState('title');
   const pending = new URLSearchParams(location.search).get('play');
   if (pending) {
-    const i = projects.findIndex(p => p.slug === pending);
+    const i = projects.findIndex(p => p.slug === pending || p.aliases?.includes(pending));
     if (i >= 0) { sel = i; toSelect(); choose(); }
   }
 }

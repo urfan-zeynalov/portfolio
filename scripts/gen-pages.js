@@ -33,7 +33,10 @@ for (const d of ['projects', 'log', 'about']) rmSync(d, { recursive: true, force
 write('index.html', T.homePage(posts));
 write('about/index.html', T.aboutPage());
 write('projects/index.html', T.projectsIndexPage());
-for (const p of projects) write(`projects/${p.slug}/index.html`, T.caseStudyPage(p));
+for (const p of projects) {
+  write(`projects/${p.slug}/index.html`, T.caseStudyPage(p));
+  for (const old of p.aliases || []) write(`projects/${old}/index.html`, T.redirectPage(p));
+}
 write('log/index.html', T.logIndexPage(posts));
 for (const post of posts) write(`log/${post.slug}/index.html`, T.logPostPage(post));
 write('404.html', T.notFoundPage());

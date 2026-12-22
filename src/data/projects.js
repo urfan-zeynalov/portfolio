@@ -9,7 +9,8 @@
 // That's it: the select screen, the loader and the case-study page pick it up.
 //
 // status: 'clear' | 'progress' | 'locked'
-// To add pictures or code to a case study, add schematic / photos / code / video to its caseStudy (see Motor Switch Circuit).
+// hidden: true keeps a project out of the production build.
+// To add pictures or code to a case study, add schematic / photos / code / video to its caseStudy (see DC Motor Switching).
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const STATUS = {
@@ -20,78 +21,102 @@ export const STATUS = {
 
 const GH = 'https://github.com/urfan-zeynalov';
 
-export const projects = [
+const all = [
   {
     slug: 'robotic-arm',
-    name: '6-DOF desktop robot arm',
+    name: '5-DOF desktop robot arm',
     short: 'ARM',
     class: 'Mechatronics',
     status: 'progress',
     game: 'arm',
     portrait: 'arm.png',
     components: [
-      { name: 'NEMA 17 stepper', qty: 3 },
-      { name: 'A4988 stepper driver', qty: 3 },
+      { name: 'NEMA 17 stepper (17HS4401S)', qty: 2 },
+      { name: 'Printed 30:1 cycloidal gearbox', qty: 2 },
+      { name: 'A4988 stepper driver', qty: 2 },
+      { name: '28BYJ-48 stepper + ULN2003', qty: 1 },
       { name: 'MG996R servo', qty: 1 },
-      { name: 'MG90S servo', qty: 2 },
-      { name: 'N52 magnet', qty: 6 },
-      { name: 'STM32F103 board', qty: 1 },
+      { name: 'MG90S servo (180°)', qty: 1 },
+      { name: 'STM32F103C8T6 (Blue Pill)', qty: 1 },
+      { name: 'AS5600 magnetic encoder', qty: 4 },
+      { name: 'TCA9548A I2C multiplexer', qty: 1 },
+      { name: 'Limit switch', qty: 3 },
+      { name: 'Emergency stop', qty: 1 },
+      { name: 'SSD1306 OLED', qty: 1 },
+      { name: 'XL4016 buck converter', qty: 3 },
+      { name: '12 V 5 A supply', qty: 1 },
     ],
-    blurb: '3× NEMA 17 with printed 36:1 cycloidal gearboxes, servo wrist, magnetic tool changer, STM32. Designed and checked against two independent simulations (reach, torque and payload, handwriting precision, tool changing) before printing a single part.',
+    blurb: 'A 5-DOF arm with a gripper: NEMA 17 shoulder and elbow through printed 30:1 cycloidal gearboxes, a geared 28BYJ-48 base and a servo wrist, run by an STM32. I simulated it before printing: it reaches 66.5 cm, and the shoulder and base turned out to be the weak points.',
     repo: `${GH}/robotic-gripper-arm`,
     caseStudy: {
       sections: [
         {
           title: 'What it is',
-          paras: 'A desktop articulated arm (30 cm upper arm, 25 cm forearm) that can pick up a drinks can and write with a pen, and swap between the two by itself on a magnetic tool changer.',
+          paras: 'A desktop articulated arm (30 cm upper arm, 25 cm forearm) with five joints plus a gripper. The first goal is handwriting; it should also pick up things like a drinks can.',
         },
         {
           title: 'Hardware',
           points: [
-            'Base: NEMA 17, GT2 belt to a lazy Susan bearing.',
-            'Shoulder and elbow: NEMA 17 + printed 36:1 cycloidal gearboxes. The elbow motor sits low in the base and drives the elbow through two belts, so its weight stays off the arm.',
-            'Wrist pitch: MG996R through printed 2:1 spur gears.',
-            'Wrist roll: MG90S (180°). Gripper: MG90S (360°) with a rack and pinion, 0–75 mm jaws.',
-            'Tool changer: N52 magnets, pogo pins for power and signal, printed centring cone.',
-            'STM32F103, A4988 drivers, lever microswitches for homing.',
+            'Base: 28BYJ-48 stepper + ULN2003 board, driving the base through about 3:1 printed gears on a lazy Susan bearing. It is designed so a NEMA 17 can replace the 28BYJ-48 later.',
+            'Shoulder and elbow: NEMA 17 (17HS4401S) + printed 30:1 cycloidal gearboxes. The elbow motor sits at the shoulder and drives the elbow\'s gearbox through a GT2 belt. The gearbox sits at the elbow, not at the shoulder, so the belt only carries motor torque (13 N instead of 293 N).',
+            'Wrist pitch: MG996R, direct drive. Wrist roll: MG90S (180°).',
+            'Gripper: the actuator is still being chosen.',
+            'Control: STM32F103C8T6 (Blue Pill), with the first motion tests on an Arduino Uno, and 2× A4988 drivers.',
+            'Sensing and safety: 4× AS5600 magnetic encoders on a TCA9548A I2C multiplexer, 3 limit switches for homing, and an emergency stop and an SSD1306 OLED on the front of the base.',
+            'Power: a 12 V 5 A supply and XL4016 bucks (6 V for the servos, 5 V for the 28BYJ-48 and the logic).',
+            'Structure: printed in PETG on Zortrax M200 printers. The upper arm and forearm are each split in the middle with a sleeve joint (M3 bolts into heat-set inserts) so they fit the printer bed.',
           ],
+          link: { text: 'Gearbox design: 30:1 reduction cycloidal drive for NEMA 17 by Lev Hovhera (Printables, CC BY 4.0)', href: 'https://www.printables.com/model/1582476-301-reduction-cycloidal-drive-for-nema-17-stepper' },
         },
         {
           title: 'Simulation first',
-          paras: 'Before building, I modelled the arm in Python, with every parameter in one config file, and cross-checked it against a second, independent simulation.',
+          paras: 'Before printing, I modelled the arm in Python, with every parameter in one config file. It checks every joint\'s torque against a real torque-speed curve with a 1.5× safety margin. It found real problems, which is the point of simulating first.',
           points: [
-            'Payload while moving: 0.82 kg picking from the table 30 cm out, 1.03 kg held 30 cm out and 25 cm up, and 2.1 kg holding still. 36:1 carries more than twice what 25:1 does (0.82 vs 0.37 kg at 30 cm), because stepper torque drops at speed.',
-            'Reach: 63 cm horizontally. With the gripper pointing straight down it picks from 13 to 46 cm from the base, and the pen writes from 9 to 59 cm.',
-            'Handwriting: 7 mm letters land within 0.55 mm at 0.3° of gearbox backlash. Preload springs on the base and wrist keep them at 0.33 mm, even with up to 2° of backlash.',
-            'Tool changer: one swap takes 21.5 s, and docking lands within 1.1 mm (95% of the time), inside the pogo pins\' 1.5 mm tolerance.',
+            'Reach: 66.5 cm with the gripper (the target is 60 cm). It picks straight down from 15 to 55 cm from the base.',
+            'Elbow, wrist pitch and wrist roll pass every case (the elbow at 2.1× or better).',
+            'Shoulder: the weakest joint. Holding 500 g at 30 cm works (1.68×). Moving at 40°/s it lifts 0.39 kg at 30 cm and 0.09 kg at 45 cm, so the 1 kg goal needs changes.',
+            'Base: the 28BYJ-48 is too slow and has too much play. With 500 g at 45 cm it keeps its margin only up to about 11°/s, and its play causes about 3 mm of error on 7 mm letters.',
+            'Elbow belt: with the gearbox at the shoulder, the belt would carry 293 N, and a 6 mm GT2 is rated for 26 N. With the gearbox at the elbow it carries 13 N.',
           ],
           wide: [
-            { src: 'handwriting_which_joint.webp', w: 707, h: 613, alt: 'Line chart of pen tip error against backlash for 7 mm letters. With backlash only in the base belt the error climbs steeply to about 8 mm at 2°; the wrist gears reach about 2 mm; the shoulder and elbow cycloidals stay flat near 0.3 mm.', caption: 'The simulation showed that backlash in my printed cycloidal gearboxes barely affects handwriting, because gravity keeps them loaded. The real problem is the base belt, so that\'s where the precision effort goes.' },
-            { src: 'payload_map.webp', w: 1200, h: 1075, alt: 'Four heat maps of maximum payload over gripper distance and height: gripper pointing down or horizontal, holding still or moving at 40°/s. An orange 500 g line marks where the moving arm can still carry 500 g; beyond it the colour turns light blue.', caption: 'Max payload at every position. Light blue = can\'t carry 500 g at speed. The arm is designed to work inside the orange line.' },
-            // { src: 'toolchange.gif', w: 0, h: 0, alt: 'Animation of the simulated arm docking its gripper on the tool rack and picking up the pen.', caption: 'Simulated automatic tool change: gripper to pen.' },
+            { src: 'workspace.webp', w: 1466, h: 669, alt: 'Side and top view of the arm\'s reach: 66.5 cm with the gripper, and the area where it can pick straight down from the table.', caption: 'Reach: 66.5 cm, above the 60 cm target.' },
+            { src: 'payload_map_30to1.webp', w: 1537, h: 1192, alt: 'Four heat maps of the largest payload at every gripper position, holding still and moving at 40°/s, with the gripper pointing down or level. Lines mark where 500 g and 1 kg are still possible.', caption: 'Max payload at every position. The shoulder sets the limit, which is why I\'m testing a counterbalance spring.' },
+            { src: 'torque_vs_speed.webp', w: 1945, h: 1036, alt: 'Available torque against joint speed for every joint, compared with the torque needed to move 500 g at 30 cm with a 1.5× margin.', caption: 'Torque against speed for every joint. The 28BYJ-48 base runs out of torque below 30°/s; the NEMA 17 option doesn\'t.' },
+            { src: 'handwriting_error_30to1.webp', w: 1592, h: 646, alt: 'Pen tip error for 7 mm letters: which joint\'s backlash matters, and the error for each base option.', caption: 'Handwriting: the base\'s play is the main source of error. An encoder loop on the base cuts it from 2.97 mm to 0.90 mm.' },
+          ],
+        },
+        {
+          title: 'Options I\'m testing',
+          paras: 'Nothing here is decided yet.',
+          points: [
+            'A shoulder counterbalance spring: 0.85 kg at 30 cm while moving.',
+            'The A4988s at 1.7 A with a fan, plus gentler acceleration: with the spring, 1.07 kg at 30 cm.',
+            'The spare NEMA 17 back on the base: 40°/s with 500 g at 30 cm.',
+            'Closing the base loop on its AS5600 encoder: handwriting error from 2.97 mm to 0.90 mm.',
           ],
         },
         {
           title: 'What the simulation changed in the design',
           points: [
-            '25:1 → 36:1 cycloidals.',
-            'Wrist gears 3:1 → 2:1 (a 180° servo through 3:1 only moves ±30°).',
-            '3 → 6 magnets (3 can\'t hold 500 g sideways).',
-            'Preload springs on the base and wrist.',
-            'Tool rack raised.',
+            'The elbow gearbox moved from the shoulder to the elbow, because of the belt tension.',
+            'Wrist pitch is now direct drive, which gives ±90° instead of ±45°.',
+            'Base speed is limited to 10°/s in firmware for the 28BYJ-48.',
           ],
+          after: 'The 30:1 gearboxes give more torque than my earlier 25:1 plan, and the design only needs 608 bearings and M3 hardware I already had.',
         },
-        {
-          title: 'Firmware',
-          paras: 'Inverse kinematics in C for the STM32, tested against the Python version: they match within 0.001° on 3,000 random targets. A command line (switch to pen, write HELLO, pick, place) runs the same C code on a PC.',
-          // wide: [{ src: 'c_firmware_hello.webp', w: 0, h: 0, alt: 'The word HELLO drawn by the arm\'s C firmware running on a PC.', caption: 'HELLO written by the actual firmware code, running on a PC.' }],
-        },
+        // Firmware: turn this section back on once the inverse kinematics C code is in the arm repo.
+        // {
+        //   title: 'Firmware',
+        //   paras: 'Inverse kinematics in C for the STM32, tested against the Python version: they match within 0.001° on 3,000 random targets. A command line (switch to pen, write HELLO, pick, place) runs the same C code on a PC.',
+        //   wide: [{ src: 'c_firmware_hello.webp', w: 0, h: 0, alt: 'The word HELLO drawn by the arm\'s C firmware running on a PC.', caption: 'HELLO written by the actual firmware code, running on a PC.' }],
+        // },
         {
           title: 'Status',
           points: [
             'Design and simulation done.',
-            'SolidWorks base plate in progress.',
-            'Next: print the cycloidals and get the shoulder and elbow moving.',
+            'SolidWorks parts and the first STL files are in the repo.',
+            'Next: print the first cycloidal gearbox and test its fit, then get the shoulder and elbow moving.',
+            'Later: a magnetic tool changer with pogo pins. Handwriting comes first.',
           ],
         },
       ],
@@ -267,67 +292,54 @@ export const projects = [
         { file: 'stm32f1xx_it.c', code: "#include \"main.h\"\n\nextern UART_HandleTypeDef huart1;\nextern TIM_HandleTypeDef htim2;\n\nvoid SysTick_Handler(void)\n{\n  HAL_IncTick();\n}\n\nvoid EXTI0_IRQHandler(void)\n{\n  HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_0);\n}\n\nvoid TIM2_IRQHandler(void)\n{\n  HAL_TIM_IRQHandler(&htim2);\n}\n\nvoid USART1_IRQHandler(void)\n{\n  HAL_UART_IRQHandler(&huart1);\n}" },
       ],
       codeNote: 'Bring-up firmware for STM32CubeIDE (HAL): 72 MHz from the 8 MHz crystal, the PC13 LED blinking every 500 ms, USART1 at 115200 baud echoing what it receives, a button on PA0 as an external interrupt, and TIM2 toggling PA1 at 500 Hz as a clock check on the logic analyzer.',
-      next: 'The board is up. Next it goes to work in the robotic arm: timers and PWM for the servos, I2C and the ADC, and STEP and DIR signals to the TMC2209 for the stepper.',
-    },
-  },
-  {
-    slug: 'pwm-motor-control',
-    name: 'PWM Motor Control',
-    short: 'PWM',
-    class: 'Embedded',
-    status: 'clear',
-    game: 'pwm',
-    portrait: 'pwm.png',
-    components: [
-      { name: 'Arduino Uno R3', qty: 1 },
-      { name: 'F130 DC motor', qty: 1 },
-      { name: 'Transistor', qty: 1 },
-      { name: 'Flyback diode', qty: 1 },
-      { name: 'Potentiometer', qty: 1 },
-    ],
-    blurb: 'Speed control for an F130 DC motor from an Arduino Uno R3: the duty cycle of a PWM signal sets the average voltage the motor sees.',
-    repo: null, // add the repo URL here when you make one
-    caseStudy: {
-      problem: [
-        'Switching a motor on and off is easy. Controlling how fast it spins is the next step, and an Arduino pin only gives 0 V or 5 V, nothing in between.',
-        'PWM gets around that: switch the pin fast enough and the motor responds to the average voltage, so the duty cycle sets the speed.',
-      ],
-      approach: [
-        'A potentiometer on an analog input sets the speed. The Arduino reads it (0 to 1023), maps it to 0 to 255, and writes that duty cycle to a PWM pin with analogWrite.',
-        'The PWM pin drives a transistor that switches the F130 motor, with a flyback diode across the motor for the same reason as in my Motor Switch circuit.',
-        'I simulated it in Tinkercad first, then built it on a real breadboard.',
-      ],
-      next: 'Port it to the STM32 and do the same speed control with its hardware timers.',
+      next: 'The board is up. Next it goes to work in the robotic arm: timers and PWM for the servos, I2C and the ADC, and STEP and DIR signals to the A4988 for the stepper.',
     },
   },
   {
     slug: 'motor-switch-circuit',
-    name: 'Motor Switch Circuit',
-    short: 'SWITCH',
+    aliases: ['pwm-motor-control'], // old slugs that redirect here
+    name: 'DC Motor Switching and PWM Speed Control',
+    short: 'MOTOR',
     class: 'Electronics',
     status: 'clear',
-    game: 'flyback',
-    portrait: 'flyback.png',
+    game: 'motor',
+    portrait: 'pwm.png',
     components: [
       { name: 'Arduino Uno R3', qty: 1 },
-      { name: 'DC motor', qty: 1 },
+      { name: 'DC motor (F130 for PWM)', qty: 1 },
       { name: '2N2222 NPN transistor', qty: 1 },
       { name: '1N4007 flyback diode', qty: 1 },
       { name: '1 kΩ resistor', qty: 1 },
+      { name: 'Potentiometer', qty: 1 },
       { name: '9 V battery', qty: 1 },
     ],
-    blurb: 'An Arduino switching a DC motor through a transistor, with a flyback diode catching the voltage kick when the motor turns off. Built in Tinkercad.',
+    blurb: 'An Arduino switching a DC motor through a transistor, with a flyback diode catching the voltage kick when the motor turns off. Then speed control: the duty cycle of a PWM signal sets the average voltage the motor sees.',
     repo: `${GH}/DC-Motor-Switching-Circuit`,
     caseStudy: {
       problem: [
         'A DC motor needs far more current than an Arduino pin can give. The Uno R3 tops out at 40 mA per pin, and pushing a motor straight from it risks the board.',
         'I wanted a small 5 V signal from the Arduino to switch a motor running on its own 9 V battery, and to do it safely. It was also my first time using Tinkercad.',
+        'Switching a motor on and off is easy. Controlling how fast it spins is the next step, and an Arduino pin only gives 0 V or 5 V, nothing in between.',
+        'PWM gets around that: switch the pin fast enough and the motor responds to the average voltage, so the duty cycle sets the speed.',
       ],
-      approach: [
-        'Pin 9 drives a 2N2222 NPN transistor through a 1 kΩ base resistor. That keeps the base current near 4.3 mA ((5 V − 0.7 V) / 1 kΩ), well inside the pin limit while still switching the transistor fully on.',
-        'The motor sits between the battery and the collector, so the transistor works as a low-side switch. The Arduino ground and the battery ground are tied together, otherwise the base current has no return path.',
-        'A 1N4007 diode sits across the motor, reverse-biased. When the transistor switches off, the motor coil kicks back with a voltage spike, and the diode gives it a safe path instead of the transistor.',
-        'The sketch turns the motor on and off every second, which proves the Arduino is switching the higher-current circuit.',
+      sections: [
+        {
+          title: 'Part 1: the transistor switch',
+          paras: [
+            'Pin 9 drives a 2N2222 NPN transistor through a 1 kΩ base resistor. That keeps the base current near 4.3 mA ((5 V − 0.7 V) / 1 kΩ), well inside the pin limit while still switching the transistor fully on.',
+            'The motor sits between the battery and the collector, so the transistor works as a low-side switch. The Arduino ground and the battery ground are tied together, otherwise the base current has no return path.',
+            'A 1N4007 diode sits across the motor, reverse-biased. When the transistor switches off, the motor coil kicks back with a voltage spike, and the diode gives it a safe path instead of the transistor.',
+            'The sketch turns the motor on and off every second, which proves the Arduino is switching the higher-current circuit.',
+          ],
+        },
+        {
+          title: 'Part 2: PWM speed control',
+          paras: [
+            'A potentiometer on an analog input sets the speed. The Arduino reads it (0 to 1023), maps it to 0 to 255, and writes that duty cycle to a PWM pin with analogWrite.',
+            'The PWM pin drives a transistor that switches the F130 motor, with a flyback diode across the motor for the same reason as in Part 1.',
+            'I simulated it in Tinkercad first, then built it on a real breadboard.',
+          ],
+        },
       ],
       schematic: { src: 'schematic.png', alt: 'Schematic: Arduino Uno pin 9 through a 1 kΩ resistor to an NPN transistor base; the motor between the 9 V battery and the collector, with a diode across the motor.', w: 1240, h: 610, caption: 'Schematic exported from Tinkercad.' },
       code: `// DC Motor Switching Circuit
@@ -351,11 +363,15 @@ void loop() {
         { src: 'tinkercad-circuit.webp', alt: 'Tinkercad breadboard view: Arduino Uno, NPN transistor, resistor, diode, DC motor and 9 V battery wired together.', w: 800, h: 808, caption: 'The circuit in Tinkercad.' },
         { src: 'tinkercad-sim.webp', alt: 'Tinkercad simulation with the circuit on the left and the Arduino code on the right.', w: 1400, h: 619, caption: 'Circuit and code side by side in the simulator.' },
       ],
-      next: 'Rebuild the circuit on a real breadboard and check that it behaves the same as the simulation.',
+      next: [
+        'Rebuild the switch circuit on a real breadboard and check that it behaves the same as the simulation.',
+        'Port the speed control to the STM32 and do the same with its hardware timers.',
+      ],
     },
   },
   {
     slug: 'self-balancing-bot',
+    hidden: true,
     name: 'Self-Balancing Bot',
     short: '???',
     class: 'Robotics',
@@ -369,6 +385,7 @@ void loop() {
   },
   {
     slug: 'autonomous-mapping-rover',
+    hidden: true,
     name: 'Autonomous Mapping Rover',
     short: '???',
     class: 'Robotics',
@@ -381,5 +398,8 @@ void loop() {
     caseStudy: null,
   },
 ];
+
+// `npm run build` passes --prod to the page generator; `npm run dev` doesn't, so hidden projects still show there.
+export const projects = process.argv.includes('--prod') ? all.filter(p => !p.hidden) : all;
 
 export const playable = p => p.status !== 'locked' && !!p.game;

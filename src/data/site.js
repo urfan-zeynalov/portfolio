@@ -2,9 +2,10 @@
 export const site = {
   name: 'Urfan Zeynalov',
   title: 'Urfan Zeynalov · Embedded Systems & Robotics',
-  description: 'Portfolio of Urfan Zeynalov: EEE student at ADA University building embedded systems and robots. Pick a project on the console and play it.',
+  description: 'Portfolio of Urfan Zeynalov: Electrical and Electronic Engineering student at ADA University building embedded systems and robots. Pick a project on the console and play it.',
   github: 'https://github.com/urfan-zeynalov',
   linkedin: 'https://www.linkedin.com/in/urfan-zeynalov',
+  seeking: 'Looking for a robotics, embedded or mechatronics internship in Turin from February 2027.',
   email: 'urfan.zeynalov.eng@gmail.com',
 };
 
@@ -14,12 +15,12 @@ export const skills = {
     { name: 'Arduino Uno R3', icon: 'board' },
     { name: 'SolidWorks', icon: 'cube' },
     { name: 'Soldering', icon: 'iron' },
-    { name: 'Tinkercad', icon: 'breadboard' },
     { name: 'Multimeter + logic analyzer', icon: 'probe' },
-    { name: 'Circuit theory', icon: 'circuit' },
     { name: 'LTspice', icon: 'wave' },
     { name: 'ANSYS Fluent', icon: 'wave' },
     { name: 'C', icon: 'code' },
+    { name: 'Git and GitHub', icon: 'term' },
+    { name: 'Heat transfer analysis (hand calculations + CFD)', icon: 'wave' },
   ],
   leveling: [
     { name: 'STM32', icon: 'chip' },
@@ -28,6 +29,8 @@ export const skills = {
     { name: 'Inverse kinematics', icon: 'robot' },
     { name: 'Torque and dynamics analysis', icon: 'compass' },
     { name: 'Cycloidal gearbox design', icon: 'gear' },
+    { name: '3D printing (Z-Suite, PETG)', icon: 'cube' },
+    { name: 'Stepper and servo drivers (A4988, ULN2003)', icon: 'pcb' },
   ],
   locked: [
     { name: 'KiCad', icon: 'pcb' },
