@@ -24,4 +24,4 @@ npm run dev
 ## Find me
  
 - GitHub: [urfan-zeynalov](https://github.com/urfan-zeynalov)
-- LinkedIn: [urfan-zeynalov](https://www.linkedin.com/in/urfan-zeynalov)
+- LinkedIn: [urfan-zeynalov-eng](https://www.linkedin.com/in/urfan-zeynalov-eng)

@@ -4,7 +4,7 @@ export const site = {
   title: 'Urfan Zeynalov · Embedded Systems & Robotics',
   description: 'Portfolio of Urfan Zeynalov: Electrical and Electronic Engineering student at ADA University building embedded systems and robots. Pick a project on the console and play it.',
   github: 'https://github.com/urfan-zeynalov',
-  linkedin: 'https://www.linkedin.com/in/urfan-zeynalov',
+  linkedin: 'https://www.linkedin.com/in/urfan-zeynalov-eng',
   seeking: 'Looking for a robotics, embedded or mechatronics internship in Turin from February 2027.',
   email: 'urfan.zeynalov.eng@gmail.com',
 };
