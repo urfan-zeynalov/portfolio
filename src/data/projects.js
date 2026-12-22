@@ -371,7 +371,6 @@ void loop() {
   },
   {
     slug: 'self-balancing-bot',
-    hidden: true,
     name: 'Self-Balancing Bot',
     short: '???',
     class: 'Robotics',
@@ -385,7 +384,6 @@ void loop() {
   },
   {
     slug: 'autonomous-mapping-rover',
-    hidden: true,
     name: 'Autonomous Mapping Rover',
     short: '???',
     class: 'Robotics',
