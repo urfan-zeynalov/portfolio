@@ -1,10 +1,10 @@
-/* portfolio · light shell, dark CRT. Palette is locked: no pure black/white/red, no yellow or orange. */
+/* portfolio · dark workbench, cream console. Layout and console rules live here; the bench look is in bench.css. */
 :root{
-  --bg:#F2EEE7; --panel:#E8E2D8; --line:#CFC7BB; --line-strong:#7D7470;
-  --ink:#1C1A1B; --ink-2:#5A5250; --muted:#6E6562;
-  --red:#B32A3C; --red-fill:#E0505F; --red-deep:#6B1E2A;
-  --screen:#141214; --screen-2:#201C1E; --screen-ink:#ECE6DC; --screen-dim:#A79F97;
-  --shell:#E4DDD1; --shell-hi:#F4F0E9; --shell-lo:#C9C0B3; --shell-dk:#ABA195;
+  --bg:#1D1A20; --panel:#28242B; --line:#3B3540; --line-strong:#857A82;
+  --ink:#F1EADF; --ink-2:#C9BFB7; --muted:#B3A9A4;
+  --red:#F47F8B; --red-fill:#E0505F; --red-deep:#6B1E2A;
+  --screen:#121013; --screen-2:#201C1E; --screen-ink:#ECE6DC; --screen-dim:#A79F97;
+  --shell:#E4DDD1; --shell-hi:#332D36; --shell-lo:#C9C0B3; --shell-dk:#0F0D10;
   --px:'Silkscreen', ui-monospace, monospace;
   --mono:'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --ease:cubic-bezier(.22,.8,.24,1); --ease-io:cubic-bezier(.65,0,.35,1);
@@ -28,14 +28,6 @@ p{margin:0 0 1em}
 main:focus{outline:none}
 .skip{position:absolute;left:16px;top:-60px;z-index:100;background:var(--ink);color:var(--bg);padding:10px 14px;font-family:var(--px)}
 .skip:focus{top:12px}
-
-/* the one environment layer: faint PCB traces drifting slowly */
-.env{position:fixed;inset:-80px;z-index:-1;pointer-events:none;opacity:.55;
-  background-image:
-    radial-gradient(circle at 1px 1px,var(--line) 1.2px,transparent 1.6px),
-    linear-gradient(90deg,transparent 49.6%,rgba(207,199,187,.55) 49.6%,rgba(207,199,187,.55) 50.4%,transparent 50.4%);
-  background-size:24px 24px,240px 120px;animation:env-drift 90s linear infinite}
-@keyframes env-drift{to{transform:translate3d(24px,48px,0)}}
 
 /* ── nav ───────────────────────────────────────────── */
 .site-head{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -263,8 +255,6 @@ main:focus{outline:none}
 .card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;padding:18px;background:var(--panel);border:2px solid var(--ink);border-radius:var(--r);box-shadow:0 5px 0 var(--ink);transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
 .card:hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--ink)}
 .card-art{aspect-ratio:1;background:var(--screen);border-radius:4px;display:grid;place-items:center;overflow:hidden}
-.portrait{width:88%;image-rendering:pixelated}
-.portrait-q{font:700 2.6rem var(--px);color:#5A5052;width:auto}
 .card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:.72rem;color:var(--ink-2);margin-bottom:.4em}
 .card-title{margin-bottom:.3em}
 .card-blurb{font-size:.9rem;color:var(--ink-2)}
@@ -315,7 +305,6 @@ main:focus{outline:none}
 .cs{padding:48px 0 80px}
 .cs-head{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;align-items:center;margin-bottom:40px}
 .cs-art{aspect-ratio:1;background:var(--screen);border:2px solid var(--ink);border-radius:var(--r);display:grid;place-items:center;box-shadow:0 6px 0 var(--ink)}
-.portrait-xl{width:84%}
 .cs-grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:40px;align-items:start}
 .cs-side{position:sticky;top:84px}
 @media (max-width:820px){.cs-head,.cs-grid{grid-template-columns:1fr}.cs-head .cs-art{max-width:180px}.cs-side{position:static}}

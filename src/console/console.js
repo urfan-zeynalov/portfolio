@@ -22,6 +22,14 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const caseUrl = p => `${BASE}projects/${p.slug}/`;
 const STATUS = { clear: 'CLEAR', progress: 'IN PROGRESS', locked: 'LOCKED' };
 
+// The photo console is the hero. Small screens and fullscreen play on the drawn handheld, where the buttons are thumb-sized.
+const wideMQ = matchMedia('(min-width: 1200px)');
+function setView() {
+  const idle = state === 'off' || state === 'boot' || state === 'title';
+  root.classList.toggle('on-photo', document.fullscreenElement !== root && (wideMQ.matches || idle));
+}
+wideMQ.addEventListener('change', setView);
+
 let state = 'off';
 let sel = 0;
 let bootTimer = 0;
@@ -35,6 +43,7 @@ const announce = t => { live.textContent = ''; requestAnimationFrame(() => { liv
 function setState(s) {
   state = s;
   root.dataset.state = s;
+  setView();
   const p = projects[sel];
   const inGame = s === 'game' || s === 'locked' || s === 'loading';
   exitBtn.hidden = !inGame;
@@ -211,13 +220,14 @@ root.addEventListener('click', e => {
   }
 });
 document.addEventListener('fullscreenchange', () => {
+  setView();
   const b = $('.r3-full'); b.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
 });
 if (!document.fullscreenEnabled && !root.webkitRequestFullscreen) $('.r3-full').hidden = true;
 
 // "Press start" in the hero intro
 document.querySelector('[data-hero-start]')?.addEventListener('click', () => {
-  root.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
+  root.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: wideMQ.matches ? 'center' : 'start' });
   if (state === 'off' || state === 'boot') { clearTimeout(bootTimer); state = 'boot'; toTitle(); }
   if (state === 'title') toSelect(); else screen.focus({ preventScroll: true });
 });

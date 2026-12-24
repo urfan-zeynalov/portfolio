@@ -26,7 +26,7 @@ function head({ title, description, path, ogType = 'website' }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#F2EEE7">
+<meta name="theme-color" content="#1D1A20">
 <meta name="author" content="${site.name}">
 ${SITE_URL ? `<link rel="canonical" href="${abs(path)}">
 <meta property="og:url" content="${abs(path)}">` : '<!-- canonical + og:url are added at deploy time from SITE_URL (see .github/workflows/deploy.yml) -->'}
@@ -42,6 +42,7 @@ ${SITE_URL ? `<link rel="canonical" href="${abs(path)}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Silkscreen:wght@400;700&display=swap">
 <link rel="stylesheet" href="/src/styles/main.css">
+<link rel="stylesheet" href="/src/styles/bench.css">
 </head>`;
 }
 
@@ -99,15 +100,39 @@ export function badge(status) {
   return `<span class="badge badge-${status}">${STATUS[status].label}</span>`;
 }
 
-function portraitImg(p, cls = 'portrait', size = 64) {
-  if (!p.portrait) return `<span class="${cls} portrait-q" aria-hidden="true">?</span>`;
-  return `<img class="${cls}" src="/assets/portraits/${p.portrait}" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`;
+// Cartridge art lives in public/assets/bench/c-<portrait name>.webp; locked projects share the grey one.
+function cartridge(p) {
+  const art = p.portrait ? `c-${p.portrait.replace(/\.\w+$/, '')}` : 'c-grey';
+  return `<img class="cart-img" src="/assets/bench/${art}.webp" width="820" height="812" alt="" loading="lazy" decoding="async">${p.portrait ? '' : '<span class="cart-q" aria-hidden="true">?</span>'}`;
+}
+
+// Parts lying on the bench: part name, place on desktop, small-screen class (dx-h hides it there).
+const part = (name, place, cls = 'dx-h') => `<img class="dx ${cls}" src="/assets/bench/${name}.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="${place}">`;
+const wires = place => part('wires', place, 'dx-w');
+
+// Parts beside a case study, spread evenly down the right and (long pages) left edge.
+const BENCH = {
+  'robotic-arm': { right: ['nema', 'a4988', 'pill', 'gears', 'uln', 'jumpers', 'parts'], left: ['jumpers', 'uln', 'parts'] },
+  'pcb-copper-cooling': { right: ['parts', 'a4988', 'bread', 'uln', 'jumpers', 'gears', 'pill'], left: ['jumpers', 'uln', 'parts', 'gears'] },
+  'stm32-bring-up': { right: ['pill', 'jumpers', 'parts', 'bread', 'uln', 'nema'], left: ['jumpers', 'uln', 'parts', 'gears'] },
+  'motor-switch-circuit': { right: ['uno', 'parts', 'bread', 'jumpers'], left: [] },
+};
+// Parts beside the narrow text pages, alternating right and left.
+const PROSE_SPOTS = ['right:-335px;top:44px;width:320px;transform:rotate(-16deg)', 'left:-290px;top:360px;width:270px;transform:rotate(24deg)', 'right:-320px;top:700px;width:300px', 'left:-330px;top:1060px;width:330px;transform:rotate(70deg)'];
+const proseParts = names => names.map((k, i) => part(k, k === 'bread' ? 'right:-500px;top:50px;width:480px;transform:rotate(-5deg)' : PROSE_SPOTS[i])).join('');
+const PART_SIZE = { nema: 270, a4988: 120, pill: 270, gears: 230, uln: 190, jumpers: 290, parts: 270, bread: 500, uno: 320 };
+const PART_OUT = { bread: 300, uno: 150, jumpers: 100, parts: 100 };
+function caseParts(p) {
+  const { right, left } = BENCH[p.slug] || { right: ['jumpers', 'parts'], left: [] };
+  return wires('left:-60px;top:-168px;width:1420px;transform:scaleY(.36)') +
+    right.map((k, i) => part(k, `right:-${PART_OUT[k] || 64}px;top:${Math.round(1 + i * 76 / right.length)}%;width:${PART_SIZE[k]}px;transform:rotate(${[-14, 12, -22, 8, 18, -30, 10][i]}deg)`)).join('') +
+    left.map((k, i) => part(k, `left:-30px;top:${25 + i * 17}%;width:${PART_SIZE[k] - 20}px;transform:rotate(${[20, -12, 36, 0][i]}deg)`)).join('');
 }
 
 function projectCard(p) {
   const locked = p.status === 'locked';
   return `<li class="card${locked ? ' card-locked' : ''} reveal">
-    <div class="card-art">${portraitImg(p, 'portrait', 64)}</div>
+    <div class="card-art">${cartridge(p)}</div>
     <div class="card-body">
       <p class="card-meta"><span class="px">${esc(p.class)}</span>${badge(p.status)}</p>
       <h3 class="card-title">${esc(p.name)}</h3>
@@ -122,7 +147,11 @@ function projectCard(p) {
 }
 
 function inventory() {
-  const tier = (key, title, note) => `<div class="tier tier-${key} reveal">
+  const parts = {
+    unlocked: part('bread', 'right:22px;bottom:-8px;width:520px;transform:rotate(-1deg)'),
+    leveling: part('uln', 'right:470px;bottom:-6px;width:172px;transform:rotate(8deg)') + part('jumpers', 'right:20px;bottom:-34px;width:330px;transform:rotate(160deg)'),
+  };
+  const tier = (key, title, note) => `<div class="tier tier-${key} reveal">${parts[key] || ''}
     <h3 class="tier-title"><span class="px">${title}</span><span class="tier-note">${note}</span></h3>
     <ul class="slots">${skills[key].map(s => `<li class="slot">${icon(s.icon)}<span class="slot-name">${esc(s.name)}</span>${key === 'locked' ? '<span class="slot-lock" aria-label="locked">LOCK</span>' : ''}</li>`).join('')}</ul>
   </div>`;
@@ -133,10 +162,12 @@ function inventory() {
 
 function logList(posts, limit) {
   const list = (limit ? posts.slice(0, limit) : posts);
-  return `<ol class="log-list">${list.map(p => `<li class="log-item reveal">
+  const lab = posts.find(p => p.slug.endsWith('the-lab'));
+  const photo = lab ? `<a class="print" href="${href(`log/${lab.slug}/`)}"><span class="print-in"><img src="/assets/log/the-lab.webp" width="1400" height="1050" alt="My desk: the lab where these projects are built" loading="lazy" decoding="async"></span></a>` : '';
+  return `<div class="log-desk"><ol class="log-list">${list.map(p => `<li class="log-item reveal">
     <time class="px" datetime="${p.date}">${p.date}</time>
     <div><h3 class="log-title"><a href="${href(`log/${p.slug}/`)}">${esc(p.title)}</a></h3>
-    <p>${esc(p.summary || '')}</p></div></li>`).join('')}</ol>`;
+    <p>${esc(p.summary || '')}</p></div></li>`).join('')}</ol>${photo}</div>`;
 }
 
 const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
@@ -148,7 +179,9 @@ function statusLine() {
 
 // ── the console (hero) ──────────────────────────────────────────────────────
 function consoleMarkup() {
-  return `<div class="r3" id="r3" data-state="off">
+  return `<div class="r3 on-photo" id="r3" data-state="off">
+  <div class="kstage"><div class="kstage-in">
+  <img class="kphoto" src="/assets/bench/console.webp" width="2720" height="1536" alt="" fetchpriority="high">
   <div class="r3-slot" aria-hidden="true"><div class="r3-cart"><span class="r3-cart-label"></span></div></div>
   <div class="r3-shell">
     <div class="r3-pad r3-pad-l">
@@ -190,6 +223,8 @@ function consoleMarkup() {
       </div>
     </div>
   </div>
+  </div></div>
+  <div class="wrap kbar">${part('gears', 'left:700px;top:-104px;width:240px')}
   <div class="r3-bar">
     <p class="r3-status" aria-live="polite"><span class="px">Now:</span> <span class="r3-now">Off</span></p>
     <div class="r3-actions">
@@ -200,6 +235,7 @@ function consoleMarkup() {
     </div>
   </div>
   <p class="r3-keys">Keys: arrows or WASD to move · Enter or Space for A · Shift or X for B · Esc to exit</p>
+  </div>
 </div>`;
 }
 
@@ -218,8 +254,8 @@ export function homePage(posts) {
     game: p.game, portrait: p.portrait, components: p.components, repo: p.repo,
   }));
   const body = `
-<section class="hero wrap" id="console" aria-labelledby="hero-title">
-  <div class="hero-intro">
+<section class="khero" id="console" aria-labelledby="hero-title">
+  <div class="kintro">
     <p class="kicker px">Player 1 · Urfan</p>
     <h1 id="hero-title">Urfan Zeynalov</h1>
     <p class="lede">Electrical and Electronic Engineering student at ADA University. I learn embedded systems and robotics by building the hardware myself.</p>
@@ -232,6 +268,7 @@ export function homePage(posts) {
 </section>
 
 <section class="sec wrap" id="about" aria-labelledby="about-h">
+  ${part('jumpers', 'left:610px;top:44px;width:230px;transform:rotate(20deg)')}${part('uno', 'right:-64px;top:8px;width:320px;transform:rotate(-12deg)', 'dx-r')}
   <div class="sec-head"><p class="kicker px">01 · About</p><h2 id="about-h">Wire it, flash it, measure it.</h2></div>
   <div class="about-grid">
     <div class="about-copy reveal">
@@ -247,25 +284,30 @@ export function homePage(posts) {
 </section>
 
 <section class="sec wrap" id="projects" aria-labelledby="proj-h">
+  ${part('a4988', 'left:660px;top:52px;width:104px;transform:rotate(-18deg)')}${part('pill', 'right:24px;top:86px;width:290px;transform:rotate(9deg)')}${wires('left:-60px;top:-122px;width:1420px;transform:scaleY(.5)')}
   <div class="sec-head"><p class="kicker px">02 · Cartridges</p><h2 id="proj-h">Projects</h2><p class="sec-sub">${statusLine()}</p></div>
   <ul class="cards">${projects.map(projectCard).join('')}</ul>
 </section>
 
 <section class="sec wrap" id="skills" aria-labelledby="skills-h">
+  ${part('parts', 'left:470px;top:-20px;width:330px;transform:rotate(-6deg)')}${part('nema', 'right:-40px;top:-10px;width:300px', 'dx-r')}
   <div class="sec-head"><p class="kicker px">03 · Inventory</p><h2 id="skills-h">Skills</h2></div>
   <div class="inventory">${inventory()}</div>
 </section>
 
 <section class="sec wrap" id="log" aria-labelledby="log-h">
+  ${part('parts', 'left:740px;top:0;width:210px;transform:rotate(80deg)')}${wires('left:-60px;top:-122px;width:1420px;transform:scale(-1,.5)')}
   <div class="sec-head split"><div><p class="kicker px">04 · Build log</p><h2 id="log-h">Notes from the bench</h2></div><a class="link-arrow" href="${href('log/')}">All posts</a></div>
   ${logList(posts, 3)}
 </section>
 
 <section class="sec wrap" id="contact" aria-labelledby="contact-h">
+  ${part('pill', 'right:210px;bottom:4px;width:200px;transform:rotate(-16deg)')}${part('gears', 'right:-46px;bottom:-10px;width:230px;transform:rotate(30deg)')}
   <div class="contact reveal">
     <div><p class="kicker px">05 · Contact</p><h2 id="contact-h">Player 2, press start.</h2>
     <p>Internships, projects, or a part you think I should break next. Send it over.</p>
     <p><strong>${site.seeking}</strong></p></div>
+    <div class="pad-box"><img class="pad" src="/assets/bench/pad.webp" width="1300" height="967" alt="A second controller that matches the console" loading="lazy" decoding="async"></div>
     <ul class="contact-links">
       <li><a class="btn btn-red" href="${gmail()}" target="_blank" rel="noopener">Email me</a></li>
       <li><button class="btn" type="button" data-copy="${site.email}">Copy email</button></li>
@@ -283,6 +325,7 @@ export function homePage(posts) {
 
 export function aboutPage() {
   const body = `<article class="wrap prose-page">
+  ${proseParts(['uno', 'pill', 'nema', 'jumpers'])}
   <p class="kicker px">About</p>
   <h1>Urfan Zeynalov</h1>
   <p class="lede">Electrical and Electronic Engineering student at ADA University. Embedded systems and robotics, learned by building real hardware.</p>
@@ -307,6 +350,7 @@ export function aboutPage() {
 
 export function projectsIndexPage() {
   const body = `<section class="wrap sec page-top">
+  ${part('wires', 'left:-60px;bottom:-40px;width:1420px')}${part('jumpers', 'left:716px;top:0;width:230px;transform:rotate(30deg)')}${part('uno', 'right:-60px;top:18px;width:330px;transform:rotate(-12deg)')}
   <div class="sec-head"><p class="kicker px">Cartridges</p><h1>Projects</h1><p class="sec-sub">Each one has a case study and a playable mini-game on the console.</p></div>
   <ul class="cards">${projects.map(projectCard).join('')}</ul>
 </section>`;
@@ -336,13 +380,14 @@ export function caseStudyPage(p) {
     </table>` : '';
   const cs = p.caseStudy;
   const body = locked ? `<article class="wrap prose-page">
+  ${proseParts(idx % 2 ? ['uno', 'gears'] : ['nema', 'jumpers'])}
   <p class="kicker px">${esc(p.class)} · ${badge(p.status)}</p>
   <h1>${esc(p.name)}</h1>
-  <div class="locked-panel"><p class="lk-q" aria-hidden="true">?</p><p class="px">Coming soon. Unlocks in Torino.</p><p>No details yet. This cartridge opens when the build starts.</p></div>
+  <div class="locked-row"><div class="cs-art">${cartridge(p)}</div><div class="locked-panel"><p class="px">Coming soon. Unlocks in Torino.</p><p>No details yet. This cartridge opens when the build starts.</p></div></div>
   <nav class="cs-nav" aria-label="More projects"><a href="${href(`projects/${prev.slug}/`)}">Previous: ${esc(prev.name)}</a><a href="${href('projects/')}">All projects</a><a href="${href(`projects/${next.slug}/`)}">Next: ${esc(next.name)}</a></nav>
 </article>` : `<article class="wrap cs">
   <header class="cs-head">
-    <div class="cs-art">${portraitImg(p, 'portrait portrait-xl', 64)}</div>
+    <div class="cs-art">${cartridge(p)}</div>
     <div>
       <p class="kicker px">${esc(p.class)} · ${badge(p.status)}</p>
       <h1>${esc(p.name)}</h1>
@@ -351,6 +396,7 @@ export function caseStudyPage(p) {
     </div>
   </header>
   <div class="cs-grid">
+    ${caseParts(p)}
     <aside class="cs-side">${loadout}</aside>
     <div class="prose">
       ${cs.problem ? `<h2>The problem</h2>${paras(cs.problem)}` : ''}
@@ -369,6 +415,7 @@ export function caseStudyPage(p) {
 
 export function logIndexPage(posts) {
   const body = `<section class="wrap sec page-top">
+  ${part('parts', 'left:560px;top:-30px;width:230px;transform:rotate(40deg)')}${part('bread', 'right:-150px;top:4px;width:520px;transform:rotate(-3deg)')}
   <div class="sec-head"><p class="kicker px">Build log</p><h1>Notes from the bench</h1><p class="sec-sub">Short dated posts on what I built, what broke and what I measured.</p></div>
   ${logList(posts)}
 </section>`;
@@ -376,10 +423,13 @@ export function logIndexPage(posts) {
 }
 
 export function logPostPage(post) {
+  // pictures in a post become taped-up prints
+  const html = post.html.replace(/<p>(<img [^>]*>)<\/p>/g, '<div class="print"><span class="print-in">$1</span></div>');
   const body = `<article class="wrap prose-page">
+  ${proseParts(post.slug.endsWith('the-lab') ? ['bread', 'uln', 'jumpers'] : ['nema', 'gears'])}
   <p class="kicker px"><a href="${href('log/')}">Build log</a> · <time datetime="${post.date}">${post.date}</time></p>
   <h1>${esc(post.title)}</h1>
-  <div class="prose">${post.html}</div>
+  <div class="prose">${html}</div>
   <p class="cs-nav"><a href="${href('log/')}">All posts</a></p>
 </article>`;
   return page({ title: `${post.title} · Urfan Zeynalov`, description: post.summary || post.title, path: `log/${post.slug}/`, current: 'log/', body });
@@ -400,6 +450,7 @@ export const redirectPage = p => `<!doctype html>
 
 export function notFoundPage() {
   const body = `<section class="wrap nodisc">
+  ${part('a4988', 'right:90px;top:460px;width:120px;transform:rotate(22deg)')}${part('parts', 'left:20px;top:420px;width:290px')}${part('pill', 'left:-30px;top:120px;width:300px;transform:rotate(-24deg)')}${part('jumpers', 'right:-60px;top:60px;width:330px')}
   <div class="nodisc-screen" role="img" aria-label="Console screen reading NO DISC">
     <p class="nd-big">NO DISC</p>
     <p class="nd-sub">ERROR 404 · CARTRIDGE NOT FOUND</p>
