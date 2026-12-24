@@ -14,9 +14,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const STATUS = {
-  clear: { label: 'CLEAR', long: 'Clear' },
-  progress: { label: 'IN PROGRESS', long: 'In progress' },
-  locked: { label: 'LOCKED', long: 'Locked' },
+  clear: { label: 'DONE' },
+  progress: { label: 'IN PROGRESS' },
+  locked: { label: 'LOCKED' },
 };
 
 const GH = 'https://github.com/urfan-zeynalov';

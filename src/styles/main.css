@@ -255,7 +255,6 @@ main:focus{outline:none}
 .card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;padding:18px;background:var(--panel);border:2px solid var(--ink);border-radius:var(--r);box-shadow:0 5px 0 var(--ink);transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
 .card:hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--ink)}
 .card-art{aspect-ratio:1;background:var(--screen);border-radius:4px;display:grid;place-items:center;overflow:hidden}
-.card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:.72rem;color:var(--ink-2);margin-bottom:.4em}
 .card-title{margin-bottom:.3em}
 .card-blurb{font-size:.9rem;color:var(--ink-2)}
 .card-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;font-family:var(--px);font-size:.8rem;text-transform:uppercase}
@@ -352,7 +351,7 @@ main:focus{outline:none}
 .cards .reveal:nth-child(2){transition-delay:.08s}.cards .reveal:nth-child(3){transition-delay:.16s}
 .cards .reveal:nth-child(4){transition-delay:.24s}.cards .reveal:nth-child(5){transition-delay:.32s}.cards .reveal:nth-child(6){transition-delay:.4s}
 .cards .reveal.done{transition-delay:0s}
-.no-js .reveal{opacity:1;transform:none}
+@media (scripting:none){.reveal{opacity:1;transform:none}}
 
 @media (pointer:coarse){.btn,.r3-actions>*{min-height:44px}}
 

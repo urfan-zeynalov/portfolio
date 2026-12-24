@@ -132,9 +132,11 @@ function caseParts(p) {
 function projectCard(p) {
   const locked = p.status === 'locked';
   return `<li class="card${locked ? ' card-locked' : ''} reveal">
-    <div class="card-art">${cartridge(p)}</div>
+    <div class="card-side">
+      <div class="card-art">${cartridge(p)}</div>
+      <p class="card-status is-${p.status}">${STATUS[p.status].label}</p>
+    </div>
     <div class="card-body">
-      <p class="card-meta"><span class="px">${esc(p.class)}</span>${badge(p.status)}</p>
       <h3 class="card-title">${esc(p.name)}</h3>
       <p class="card-blurb">${esc(p.blurb)}</p>
       <p class="card-links">
@@ -173,7 +175,7 @@ function logList(posts, limit) {
 const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 function statusLine() {
   const n = st => projects.filter(p => p.status === st).length;
-  const parts = [[n('clear'), 'cleared'], [n('progress'), 'in progress'], [n('locked'), 'still locked']].filter(([c]) => c);
+  const parts = [[n('clear'), 'done'], [n('progress'), 'in progress'], [n('locked'), 'still locked']].filter(([c]) => c);
   return parts.map(([c, w], i) => `${i ? (NUM[c] || c).toLowerCase() : NUM[c] || c} ${w}`).join(', ') + '.';
 }
 

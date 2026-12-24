@@ -20,7 +20,7 @@ const $ = s => root.querySelector(s);
 const now = $('.r3-now'), caseLink = $('.r3-case'), exitBtn = $('.r3-exit');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const caseUrl = p => `${BASE}projects/${p.slug}/`;
-const STATUS = { clear: 'CLEAR', progress: 'IN PROGRESS', locked: 'LOCKED' };
+const STATUS = { clear: 'DONE', progress: 'IN PROGRESS', locked: 'LOCKED' };
 
 // The photo console is the hero. Small screens and fullscreen play on the drawn handheld, where the buttons are thumb-sized.
 const wideMQ = matchMedia('(min-width: 1200px)');
