@@ -72,21 +72,23 @@ body{position:relative}
 
 /* cartridge + its description in one tray */
 .card,.cs-head{border:30px solid transparent;border-image:url('/assets/bench/tray.webp') 118 fill/30px stretch;border-radius:22px;background:none;box-shadow:-3px 4px 4px rgba(0,0,0,.5),-18px 26px 30px rgba(0,0,0,.6)}
-.cards{gap:46px 30px}
-.card{display:flex;flex-direction:column;gap:0;padding:10px 2px 6px}
+/* compact, so all six fit on one laptop screen: cartridge left, paper right */
+.cards{gap:24px 22px}
+.card{grid-template-columns:122px minmax(0,1fr);gap:12px;align-items:center;padding:0;border-width:18px;border-image-width:18px;border-radius:16px}
 .card:hover{transform:none;box-shadow:-3px 4px 4px rgba(0,0,0,.5),-18px 26px 30px rgba(0,0,0,.6)}
 .card-art,.cs-art{position:relative;display:block;aspect-ratio:auto;padding:0;background:none;border:none;border-radius:0;box-shadow:none;overflow:visible}
-.card-art{margin:0 6px 20px}
 .cs-art{margin:0}
 .cart-img{display:block;width:100%;height:auto;filter:drop-shadow(-3px 4px 3px rgba(0,0,0,.55)) drop-shadow(-10px 14px 11px rgba(0,0,0,.6));transition:transform .45s var(--ease)}
 .card:hover .cart-img{transform:translate(3px,-9px)}
-.cart-q{position:absolute;left:10%;top:15%;width:78%;height:66%;display:grid;place-items:center;color:#5E5C62;font:700 5.4rem var(--px);text-shadow:-1px 1px 0 rgba(255,255,255,.16),1px -1px 1px rgba(0,0,0,.65)}
+.cart-q{position:absolute;left:10%;top:15%;width:78%;height:66%;display:grid;place-items:center;color:#5E5C62;font:700 2.4rem var(--px);text-shadow:-1px 1px 0 rgba(255,255,255,.16),1px -1px 1px rgba(0,0,0,.65)}
 .card-body,.cs-head>div:last-child{border-radius:3px;box-shadow:inset -1px 1px 0 rgba(255,255,255,.6),inset 1px -1px 1px rgba(110,80,60,.35),2px 3px 0 -1px #CFC0A6,4px 6px 0 -2px #B9AA91,-3px 5px 5px rgba(0,0,0,.55),-10px 16px 16px rgba(0,0,0,.5)}
-.card-body{display:flex;flex-direction:column;flex:1;padding:20px 18px 16px}
-.card-meta{color:#5A4A4A}
-.card .card-title{color:#2B2226;font-size:1.12rem;margin:10px 0 8px}
-.card-blurb{color:#3A2F32;margin-bottom:18px}
-.card-links{margin-top:auto;padding-top:12px;border-top:2px dotted rgba(90,60,50,.45)}
+.locked-row .cart-q{font-size:5rem}
+.card-body{display:flex;flex-direction:column;align-self:stretch;padding:12px 12px 8px}
+.card-meta{color:#5A4A4A;font-size:.62rem;gap:5px 8px;margin:0}
+.card .badge{font-size:.56rem;padding:4px 5px 3px}
+.card .card-title{color:#2B2226;font-size:.86rem;margin:7px 0 5px}
+.card-blurb{color:#3A2F32;font-size:.74rem;line-height:1.45;margin-bottom:8px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.card-links{margin-top:auto;padding-top:4px;gap:0 12px;font-size:.7rem;border-top:2px dotted rgba(90,60,50,.45)}
 .card-links a{color:#97182A}
 .badge-clear{color:#F1EADF;background:#2B2226;border-color:#2B2226}
 .card-body .badge-progress,.cs-head .badge-progress{color:#97182A}
