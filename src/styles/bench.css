@@ -37,6 +37,18 @@ body{position:relative}
 .r3:not(.on-photo) .kstage{padding:77px 16px 0}
 .r3:not(.on-photo) .kstage-in{max-width:980px;margin-inline:auto}
 .r3:not(.on-photo) .kphoto{display:none}
+/* size screen text from the screen, not the whole console */
+.r3-screen{container-type:inline-size}
+.sel-info{overflow:hidden}
+@media (max-width:900px){.r3-power{left:2px}}
+@media (min-width:641px) and (max-width:900px){
+  .r3:not(.on-photo) .r3-shell{grid-template-columns:108px minmax(0,1fr) 108px;gap:10px;padding-inline:12px}
+  .r3:not(.on-photo) .r3-bezel{padding:12px 12px 16px}
+  .r3:not(.on-photo) .ab{gap:6px}
+  .r3:not(.on-photo) .abtn{width:50px;height:50px}
+  .r3:not(.on-photo) .sel-arrow{width:26px;height:36px}
+  .r3:not(.on-photo) .plate-row{gap:2px 14px}
+}
 .r3:fullscreen .kstage{padding:0}
 .r3:fullscreen .kstage-in{width:100%;max-width:none}
 .r3:fullscreen .kbar{padding:0}
