@@ -58,7 +58,7 @@ body{position:relative}
 .on-photo .abtn span{transform:none}
 .on-photo .abtn-a{left:92.7%;top:46.2%}
 .on-photo .abtn-b{left:89.05%;top:51.6%}
-.on-photo .pill{position:absolute;top:73.7%;width:5%;height:4.8%;transform:translate(-50%,-50%) rotate(-14deg);color:transparent;border-radius:20px}
+.on-photo .pill{position:absolute;top:73.7%;width:5%;height:4.8%;transform:translate(-50%,-50%) rotate(-14deg);color:#F1EADF;font:400 clamp(.5rem,.72vw,.8rem)/1 var(--px);letter-spacing:0;padding:0;border-radius:20px}
 .on-photo .pill[data-btn="select"]{left:66.1%}
 .on-photo .pill[data-btn="start"]{left:71.7%}
 .on-photo :is(.dp,.abtn,.pill):is(:active,.on){background:rgba(0,0,0,.28)}
@@ -186,6 +186,7 @@ body{position:relative}
   .kintro h1{font-size:2.5rem}
   .on-photo .kstage-in{width:172%;margin-left:-72%}
   .on-photo .abtn{font-size:.5rem}
+  .on-photo .pill{font-size:min(1.7vw,.8rem)}
   .on-photo .boot-lines{font-size:4.4cqi}
   .on-photo .t-sub{display:none}
 }
