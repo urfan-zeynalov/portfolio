@@ -226,7 +226,7 @@ function consoleMarkup() {
     </div>
   </div>
   </div></div>
-  <div class="wrap kbar">${part('gears', 'left:700px;top:-104px;width:240px')}
+  <div class="wrap kbar">${part('gears', 'left:715px;top:-78px;width:200px')}
   <div class="r3-bar">
     <p class="r3-status" aria-live="polite"><span class="px">Now:</span> <span class="r3-now">Off</span></p>
     <div class="r3-actions">

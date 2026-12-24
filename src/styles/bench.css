@@ -24,7 +24,7 @@ body{position:relative}
 .r3-actions>*:hover,.cs-head .btn:not(.btn-red):hover{background:linear-gradient(200deg,#5A525C,#38323B)}
 
 /* hero */
-.khero{position:relative;margin-top:-61px;overflow:hidden}
+.khero{position:relative;margin-top:-61px;overflow-x:clip}
 .kintro{position:absolute;z-index:2;left:max(40px,calc(50% - 600px));top:calc(min(100vw,1680px)*.2823);transform:translateY(-46%);width:min(380px,32%)}
 .kintro h1{font-size:3.1rem;line-height:1.05}
 .kintro .lede{font-size:1.02rem}
