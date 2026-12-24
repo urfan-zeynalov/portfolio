@@ -73,7 +73,7 @@ export default {
           s.I += (1 - s.I) * (1 - Math.exp(-dt / 0.45));
           s.hold += dt; s.vc = 0.2;
           s.flow += dt * (0.2 + s.I * 0.8);
-          if (s.hold < s.need) s.score += Math.round(dt * 40);
+          if (s.hold < s.need) s.score += dt * 60;
           if (inp.pressed('down') && !s.diodeLock) { s.diodeLock = 0.7; pop.add('DIODE REVERSE-BIASED', 470, 200, C.dim); s.score = Math.max(0, s.score - 5); }
           if (!inp.held.a) {
             if (s.hold < s.need * 0.8) { pop.add('TOO EARLY', P.mx, 70, C.dim); s.score = Math.max(0, s.score - 20); }
@@ -114,7 +114,7 @@ export default {
       },
       draw(ctx) {
         ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
-        hud(ctx, [['ROUND', `${Math.min(s.round, ROUNDS)}/${ROUNDS}`], ['SCORE', s.score], ['TRANSISTORS', '■'.repeat(Math.max(0, s.lives)) || '-', s.lives <= 1], ['I', `${(s.I * 100).toFixed(0)}%`]]);
+        hud(ctx, [['ROUND', `${Math.min(s.round, ROUNDS)}/${ROUNDS}`], ['SCORE', Math.round(s.score)], ['TRANSISTORS', '■'.repeat(Math.max(0, s.lives)) || '-', s.lives <= 1], ['I', `${(s.I * 100).toFixed(0)}%`]]);
         panel(ctx, 0, 34, 440, 400, { title: 'CIRCUIT' });
         const slow = s.state === 'kick';
         // wires

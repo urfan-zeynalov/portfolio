@@ -52,6 +52,7 @@ export function createRunner({ canvas, ui, input, reduced, announce, onExit, cas
 
   function end({ win, score, headline, detail }) {
     running = false; cancelAnimationFrame(raf);
+    score = Math.round(score);
     const key = `r3-best-${mod.id}`;
     let best = 0;
     try { best = Number(localStorage.getItem(key)) || 0; if (score > best) { localStorage.setItem(key, String(score)); } } catch {}

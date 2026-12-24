@@ -61,13 +61,13 @@ export default {
         s.ang += s.rpm / 60 * dt * Math.PI * 2 / 40; // drawn slowed down
         const tg = target(s.t);
         const inside = Math.abs(s.rpm - tg) < BAND;
-        if (inside) { s.inBand += dt; s.score += Math.round(dt * 100); }
+        if (inside) { s.inBand += dt; s.score += dt * 120; }
         s.hist.push([s.t, s.rpm, tg]); while (s.hist.length && s.hist[0][0] < s.t - 8) s.hist.shift();
       },
       draw(ctx) {
         ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
         const pct = s.t > 0 ? Math.round(100 * s.inBand / Math.max(1, s.t)) : 0;
-        hud(ctx, [['TIME', Math.ceil(TIME - s.t)], ['IN BAND', `${pct}%`, pct < CLEAR_PCT], ['SCORE', s.score], ['LOAD', s.loadName]]);
+        hud(ctx, [['TIME', Math.ceil(TIME - s.t)], ['IN BAND', `${pct}%`, pct < CLEAR_PCT], ['SCORE', Math.round(s.score)], ['LOAD', s.loadName]]);
 
         // scope
         panel(ctx, 0, 34, 560, 170, { title: `SCOPE · PIN 9 · 490 Hz · analogWrite(9, ${Math.round(s.duty * 255)})` });

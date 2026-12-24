@@ -158,7 +158,7 @@ async function choose() {
   const minWait = new Promise(r => setTimeout(r, reduced() ? 150 : 1700));
   try {
     const [mod] = await Promise.all([gameLoader(p.game)(), minWait]);
-    if (state !== 'loading') return;
+    if (state !== 'loading' || projects[sel] !== p) return; // exited, or picked another cartridge meanwhile
     setState('game');
     await runner.mount(mod.default, p);
   } catch (err) {

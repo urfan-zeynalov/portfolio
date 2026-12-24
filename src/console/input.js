@@ -26,7 +26,7 @@ export function createInput(root, isEngaged, onPress) {
     if (!name || !isEngaged()) return;
     // let real buttons/links handle Enter/Space natively when they have focus
     const t = document.activeElement;
-    const nativeTarget = t && (t.tagName === 'BUTTON' || t.tagName === 'A') && root.contains(t) && !t.dataset.btn;
+    const nativeTarget = t && (t.tagName === 'BUTTON' || t.tagName === 'A') && !t.dataset.btn;
     if ((name === 'a') && nativeTarget) return;
     if (name === 'escape') { onPress('escape', 'key'); return; }
     e.preventDefault();
