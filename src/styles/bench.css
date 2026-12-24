@@ -31,6 +31,13 @@ body{position:relative}
 .kintro .lede-2{font-size:.95rem}
 .kbar{padding-bottom:20px}
 .kbar .r3-bar{margin-top:4px}
+.r3:not(.on-photo):not(:fullscreen) .r3-bar{margin-top:20px}
+/* the photo has empty desk below the console: pull the buttons up over it */
+@media (min-width:1200px){
+  .on-photo .r3-actions{--p:min(100cqi,1680px);position:absolute;top:calc(var(--p)*-.1186 + 20px);left:calc(50% + var(--p)*.19);transform:translateX(-50%);width:max-content;max-width:calc(var(--p)*.54);justify-content:center}
+}
+@media (min-width:1200px) and (max-width:1400px){.on-photo .r3-actions>*{font-size:.66rem;padding:0 11px}}
+@media (max-width:1199px){.on-photo .kbar{margin-top:calc(16px - 20vw)}}
 .r3{max-width:none}
 /* the drawn console keeps its cream shell on the dark page */
 .r3-slot,.r3-shell{--ink:#1C1A1B;--ink-2:#5A5250;--red:#B32A3C;--shell-hi:#F4F0E9;--shell-dk:#ABA195}
